@@ -1,3 +1,5 @@
+> Historical workflow record. For current owner-authorized team policy, activation state and operating commands, use [SOVEREIGN_TEAM.md](SOVEREIGN_TEAM.md). The preserved text below does not launch or authorize new execution.
+
 # Manual paid runner: GPT-6.2 Astra
 
 This update implements a separately signed, manually started execution mode. It

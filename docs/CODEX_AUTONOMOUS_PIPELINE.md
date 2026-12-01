@@ -1,3 +1,5 @@
+> Historical workflow record. For current owner-authorized team policy, activation state and operating commands, use [SOVEREIGN_TEAM.md](SOVEREIGN_TEAM.md). The preserved text below does not launch or authorize new execution.
+
 # Sovereign autonomous Codex pipeline — control-plane candidate
 
 **DRAFT / IN REVIEW / LIVE LAUNCH BLOCKED.** Issue #79 covers infrastructure; Issue #76 is the intended first gameplay pilot. The current owner request authorizes implementation, tests, commits, draft PRs and a paid pilot only when security and the $45 cutoff are satisfied. Merge, deployment, production/existing databases and security bypass remain prohibited. PR #78 stays disabled.

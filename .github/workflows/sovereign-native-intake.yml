@@ -1,0 +1,52 @@
+name: Sovereign native intake (non-paid)
+on:
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: 'Open owner-approved issue number'
+        type: string
+        required: true
+      issue_sha256:
+        description: 'SHA256 of UTF8 JSON.stringify({title,body}) reviewed by owner'
+        type: string
+        required: true
+      baseline_sha:
+        description: 'Exact reviewed main commit (40 lowercase hex characters)'
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sovereign-native-intake
+  cancel-in-progress: false
+jobs:
+  intake:
+    if: >-
+      github.repository == 'MightyMulligan-ops/strategy-game' && github.ref == 'refs/heads/main' &&
+      github.actor == 'MightyMulligan-ops' && github.actor_id == '353505747' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Freeze approved task without starting a model
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SOVEREIGN_ISSUE: ${{ inputs.issue_number }}
+          SOVEREIGN_ISSUE_SHA256: ${{ inputs.issue_sha256 }}
+          SOVEREIGN_BASE_SHA: ${{ inputs.baseline_sha }}
+        run: node --experimental-strip-types scripts/sovereign-native.ts intake
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sovereign-intake-${{ github.run_id }}
+          path: ${{ runner.temp }}/sovereign-intake.json
+          retention-days: 30
+          if-no-files-found: error

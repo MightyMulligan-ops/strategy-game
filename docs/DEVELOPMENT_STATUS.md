@@ -1,5 +1,175 @@
 # Development status
 
+## Controller verification — activation repair 2/2, candidate
+
+Protected PR118 merged as `1a8df0ff2d7d22f18f6baf4125f02ca3022e1fc0` after
+independent exact-head review and successful required CI run46766871631: both
+Application checks and PostgreSQL integration tests passed (331 DB cases, no skips).
+Live GET-only inspection run46767820571 verified model access and one idle visible
+session, but organization-limit access returned403, project binding/accounting
+remain unknown, and native observation found both legacy flags true. Both PATCH
+requests to false returned403. The queue remains disabled; paid work remains off.
+
+Activation repair **2/2** adds `verify_controller`, using the existing merge job
+and unchanged token permissions with a fixed expression mapping to the read-only
+helper. Only literal `merge` can select writes. Default verification stays
+read-only. No protection checks, draft restriction or error condition is relaxed.
+Two regression cases cover safe mode mapping, permissions, missing-bypass denial
+and zero mutations; **46 focused tests**, scripts TypeScript and actionlint passed.
+Full local build, typecheck and lint passed; **2,605 tests passed** with **331
+intentional database skips**. Independent final review found no required fixes.
+Successful exact-head hosted CI remains mandatory before integration; no further
+repair budget is available for this activation feature.
+
+## Protected-key read-only inspection — 2026-12-01, candidate
+
+Following protected integration of115 and117 (main6fc2684), the owner explicitly
+selected reuse of the existing protected Sovereign key. Branch
+`codex/sovereign-provider-inspection` adds a separate trusted-main, owner-only,
+GET-only probe and a credential-free repository-context flag observation job.
+The existing key stays in `sovereign-controller` and only the probe step; no key
+is copied into the coding checkout, created or printed. No inference/session
+mutation or paid launch is possible in this workflow.
+
+The model, complete bounded visible-session inventory, exact recorded retained
+session and documented Admin spend-limit reads emit only sanitized proof/status
+information. Private provider bodies, financial amounts, prompts and credentials
+are excluded. Missing project identity, denied reads, partial inventory and
+unknown session state grant no authority. Paid execution, binding verification,
+termination and claim release remain false. The two legacy variables can be
+observed through native Actions context despite administration API403, without
+changing their values or interpreting missing values as false.
+
+Initial implementation passed60 focused tests. Independent review identified one
+reporting correction: use4500cents for project compliance,5000 for organization.
+Probe repair cycle**1/2** corrected that comparison and added boundary/privacy
+cases. Native flag observation and collector privacy tests bring the focused
+suite to**68 passed**; scripts TypeScript, actionlint and diff checks passed.
+Final independent security review found no required fixes. Full local build,
+typecheck and lint passed; **2,603 tests passed**, with **331 intentional database
+skips** under `AUTH_ENABLED=false RUN_DATABASE_TESTS=0`. Exact-head hosted CI
+remains mandatory before normal protected integration.
+
+The earlier activation feature remains1/2, original setup2/2 and pilot95 1/2;
+none of those counters is reset. PR116 stays draft-only. Live read-only merge
+verification on6fc2684 (run46703683300) denied repository-merge-disabled before
+reaching the draft guard, while owner API inspection still sees enabled native
+settings. A read-only check under the existing actual controller permission
+profile is planned separately; no protection evidence is waived.
+
+
+## Sovereign final integration and guarded activation — 2026-12-01
+
+The owner explicitly authorized normal protected integration of115, native workflow
+validation, final activation work and updated-main validation of116 while retaining
+its draft-only restriction. PR115 was independently reviewed again at exact source
+5bb84b0 and merged normally as165c94c71b118ac703c8dc1b77a4763d966df30f.
+GitHub readback confirms strict up-to-date required Application checks/PostgreSQL
+checks, native repository auto-merge enabled and an empty bypass list. Required
+CI for115 and116 was successful before integration. No protection was weakened.
+
+New final-activation scope uses branch `codex/sovereign-final-activation`, based
+on165c94c: connect the conditional merge policy to the owner's live native GitHub
+switch, retain every identity/scope/protection/CI/expected-head guard, add negative
+runtime regressions, and consolidate operating guidance. The original setup's
+**2/2** repair history remains consumed; pilot95 remains **1/2**. This distinct
+activation feature began0/2; cycle1 adds fixed fail-closed diagnostics for missing
+ruleset metadata discovered by actual live verification, without relaxing proof.
+
+Non-paid live evidence on165c94c:
+
+- Positive frozen intake82 succeeded in run46698943973 and produced an intake
+  packet artifact whose exact digest/baseline/run and non-execution state were verified through the connected GitHub artifact download after direct CLI download was denied. It reserves no execution and starts no model.
+- Duplicate intake95 was refused (`existing-feature-pr`) in46698630527.
+- Merge verify116 in46698639053 denied missing/unknown ruleset bypass evidence
+  before checking its draft status. Owner readback confirms an empty list;
+  controller-token visibility still needs verification. No merge was attempted.
+- Emergency completed-run handling in46698647142 inspected historical43880452526,
+  returned Actions completed/provider termination UNKNOWN, and released no claims.
+  This was not an active-provider cancellation test.
+
+Both legacy flag PATCH/read operations returned403. The legacy queue workflow is
+already `disabled_manually`; no active ledger claim, ledger run or competing
+Actions execution was observed at preflight. Protected configuration/history/refs
+remain intact. The expired signed legacy manifest is not current launch approval.
+The historical retained provider session needs fresh provider reconciliation;
+no claim of globally absent/terminated sessions is made.
+
+The owner reports a45 project monthly limit within the50 organization target;
+this runtime is signed out of Platform and cannot independently verify current
+spending, enforcement, key association or bounded exposure. Native Cloud inventory
+is unavailable. Native Codex Action is the supported candidate bridge, but neither
+its timeout nor the legacy per-session estimator establishes aggregate spending
+bounds. No paid bridge/task, new credential, increased limit, production operation
+or infrastructure was activated. Current policy and remaining gates are in
+[SOVEREIGN_TEAM.md](SOVEREIGN_TEAM.md); older workflow documents are historical
+records and now point there without deleting their safeguards or evidence.
+
+Final activation local validation: **2,535 application tests passed /331 intentional
+DB skips**, build/typecheck/lint/diff checks passed. Native guard focused cases:
+**44 passed**. Actionlint passed with unavailable shellcheck/pyflakes disabled.
+Independent review found no required fixes after diagnostic cycle**1/2**. Hosted
+exact-head CI remains required and belongs in the PR evidence. Old setup2/2 and
+pilot1/2 histories are preserved. Obsolete smoke PR84 was closed as superseded;
+its7090b84 branch and historical proposal remain intact, while useful PR83/78
+and unrelated114 remain open. Tracking92 now holds current activation blockers;
+82 retains the unresolved audit work and the original record verbatim.
+
+
+## Sovereign native team v1.0 — configuration delivery (2026-12-01, unmerged)
+
+Owner-authorized team setup on `codex/sovereign-native-team`, based on main
+`c5eb32f82e6d5ccfe3d1c84b6a32a0266dc8102c`. Current authority covers autonomous
+implementation, bounded repair, draft publication and unchanged hosted disposable
+PostgreSQL CI. Original repository instructions remain verbatim below an additive
+Sovereign override. The parent Lead delegated native files/operating guidance to
+Development and an independent audit/review to QA, with at most two specialists.
+
+Delivered: three current standalone Codex agent definitions, high reasoning and
+two-specialist config, explicit file ownership and two aggregate repair cycles;
+owner-dispatch non-paid intake packets, trusted conditional exact-head merging,
+and independently scheduled emergency Actions cancellation. The retired hosted
+pilot is an inert retirement record; existing queue validation, recovery, required
+CI, protected refs, all branches and open PRs 78/83/84/114 remain preserved.
+[Operating instructions and verified blockers](SOVEREIGN_TEAM.md) consolidate the
+current policy and official documentation findings.
+
+Initial focused checks found a test matcher/type error. Repair cycle **1/2** also
+addressed the independent review's overly broad ruleset-bypass check: only the
+rulesets actually applying to main are considered. Repaired focused tests:
+**68 passed**; scripts TypeScript checks passed. Independent final code and
+documentation review reported no remaining required fixes. Native CLI 0.172.0-alpha.2
+read the trusted project configuration through its configuration API in a temporary
+credential-free test home: agents enabled, concurrency 2, root/default reasoning
+high. TOML required fields parsed, and the original AGENTS.md body was verified
+unchanged. No model turn or provider request was started by these checks.
+
+Pinned pnpm 12.18.0 frozen install, build, typecheck, lint and diff checks passed.
+Full database-free tests: **2,529 passed / 331 intentionally skipped**, 124 passed
+files / 23 skipped. The initial offline install lacked registry metadata; a normal
+frozen install passed supply-chain policy without changing it. Actionlint 1.7.12
+passed all four changed workflows (unavailable shellcheck/pyflakes disabled).
+Cycle two removes an unrequested mandatory human-approval prerequisite for routine changes and adds explicit Owner/Lead routine classification. The exact-head GitHub merge continues to enforce all existing review rules and reject unresolved change requests; sensitive changes are excluded. This uses repair cycle **2/2**. Fresh independent review found no required fixes; final local build/typecheck/lint passed with **2,528 tests passed / 331 intentional skips** and **67 focused tests passed**. The first published head8998a02 passed both hosted checks in run46684073089, including331 PostgreSQL tests and the real isolated validator smoke. Fresh hosted CI is required for the final correction head. Current-head hosted CI and publication evidence belong in the PR, avoiding a
+self-referential commit claim. Local database skips do not verify PostgreSQL.
+
+Activation remains limited. Effective main rules require both GitHub Actions CI
+checks and have no bypass, but strict up-to-date checks are false, so the new merge gate denies execution. Required approvals are zero; routine review remains optional while GitHub enforces its configured rules. Repository auto-merge remains false;
+no rule/setting was changed. Variables and legacy protection APIs returned 403.
+Protected signed paid configuration is enabled but expired (2026-11-16 Eastern)
+and tied to stale baseline5318005; the observed ledger has no active claim and zero
+runs. Inaccessible switches prevent global OFF certification. Platform limits
+redirected to sign-in; actual current monthly enforcement/spend and key/project
+binding remain unverified. No unattended paid execution was activated. No trusted
+production deployment workflow/target exists, so deployment is blocked. No existing
+database access, production operation, paid session, merge or branch deletion occurred.
+
+The intake artifact is evidence, not execution or a lock. Live dispatch requires
+this workflow on main; the separately prepared issue95 pilot will use current
+session authorization and a native atomic Git branch claim, retaining its two-file,
+draft-only/no-merge scope. Until that lifecycle is observed, no end-to-end pilot
+success is claimed.
+
+
 ## PR #99 post-review repair — attempt 1 for COMBAT97-F1/F2 (2026-11-17, unmerged)
 
 The owner explicitly approved the two named findings, bounded repair, regression tests and unchanged hosted fresh disposable PostgreSQL CI in the project conversation: "Approved. Do whatever it takes." This is human-initiated post-review attempt **1/2 for each finding**, separate from the original Stage A 3/5 implementation history and the unrelated clock repair. Existing branch/draft PR `issue/97-multi-force-combat` / [#99](https://github.com/MightyMulligan-ops/strategy-game/pull/99) is reused. Verified starting head `2b6847594323de25b81e8487535198b165dcfbb7`, base `53180055dabde3d406935d76592505692d864cfc`, open draft, previous exact-head CI success and no competing repair claim. Unrelated Python cache files were preserved; no reset, stash, force push, new branch/worktree or agent was used.

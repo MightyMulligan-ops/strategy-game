@@ -43,6 +43,8 @@ Use a **server-authoritative modular monolith** initially. Do not introduce micr
 
 ## Repository guide
 
+- `docs/SOVEREIGN_TEAM.md` — current native team roles, owner intake, two-cycle repair policy, delivery controls and activation blockers.
+
 - `docs/GAME_DESIGN.md` — gameplay rules and current design decisions.
 - `docs/TECHNICAL_ARCHITECTURE.md` — system boundaries, stack, data flow, and module contracts.
 - `docs/DEVELOPMENT_ROADMAP.md` — milestones and vertical-slice priorities.

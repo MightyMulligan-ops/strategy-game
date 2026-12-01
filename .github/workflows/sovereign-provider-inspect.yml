@@ -1,0 +1,81 @@
+name: Sovereign provider inspection (GET only)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Read-only inspection; never launches work'
+        type: choice
+        options: [inspect]
+        default: inspect
+      expected_project_id:
+        description: 'Optional independently known project ID; blank performs no project lookup'
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: sovereign-provider-inspection
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: >-
+      github.repository == 'MightyMulligan-ops/strategy-game' && github.ref == 'refs/heads/main' &&
+      github.actor == 'MightyMulligan-ops' && github.actor_id == '353505747' && github.run_attempt == '1'
+    environment: sovereign-controller
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Inspect documented GET endpoints without printing private responses
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SOVEREIGN_PROVIDER_MODE: ${{ inputs.mode }}
+          SOVEREIGN_EXPECTED_PROJECT_ID: ${{ inputs.expected_project_id }}
+        run: node --experimental-strip-types scripts/sovereign-provider-inspect.ts inspect
+      - name: Retain only sanitized inspection evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sovereign-provider-inspection-${{ github.run_id }}
+          path: ${{ runner.temp }}/sovereign-provider-inspection.json
+          retention-days: 7
+          if-no-files-found: error
+  legacy_flags:
+    if: >-
+      github.repository == 'MightyMulligan-ops/strategy-game' && github.ref == 'refs/heads/main' &&
+      github.actor == 'MightyMulligan-ops' && github.actor_id == '353505747' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    permissions:
+      contents: read
+    steps:
+      - name: Observe repository-context legacy activation flags without secrets
+        env:
+          SOVEREIGN_OVERNIGHT_ENABLED: ${{ vars.SOVEREIGN_OVERNIGHT_ENABLED }}
+          SOVEREIGN_OVERNIGHT_SCHEDULE_ENABLED: ${{ vars.SOVEREIGN_OVERNIGHT_SCHEDULE_ENABLED }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const observed = value => value === 'true' || value === 'false' ? value : 'UNSET_OR_UNAVAILABLE';
+          const report = {version: 1, context: 'repository',
+            overnightEnabled: observed(process.env.SOVEREIGN_OVERNIGHT_ENABLED),
+            scheduleEnabled: observed(process.env.SOVEREIGN_OVERNIGHT_SCHEDULE_ENABLED),
+            paidExecutionAllowed: false};
+          writeFileSync(join(process.env.RUNNER_TEMP, 'sovereign-legacy-flags.json'), JSON.stringify(report, null, 2) + '\n', {mode: 0o600});
+          NODE
+      - name: Retain only sanitized flag observations
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sovereign-legacy-flags-${{ github.run_id }}
+          path: ${{ runner.temp }}/sovereign-legacy-flags.json
+          retention-days: 7
+          if-no-files-found: error
