@@ -208,3 +208,30 @@ test('trusted workflows have owner/main/rerun gates, pinned actions and no paid 
   expect(helper).toContain('repository.allow_auto_merge === true');
   expect(helper.match(/await repositoryMergeSwitch\(api\);/g)).toHaveLength(2);
 });
+
+test('controller verification reuses the existing merge job without selecting helper merge mode', async () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/sovereign-native-merge.yml', import.meta.url), 'utf8');
+  expect(workflow).toContain('options: [verify, verify_controller, merge]');
+  expect(workflow).toContain('default: verify');
+  const verifyJob = workflow.split('  verify:\n')[1]!.split('  merge:\n')[0]!;
+  const controllerJob = workflow.split('  merge:\n')[1]!;
+  expect(verifyJob).toContain("inputs.mode == 'verify'");
+  expect(verifyJob).toContain('SOVEREIGN_MERGE_MODE: verify');
+  expect(verifyJob).not.toContain(': write');
+  expect(controllerJob).toContain("(inputs.mode == 'merge' || inputs.mode == 'verify_controller') &&");
+  expect(controllerJob).toContain("SOVEREIGN_MERGE_MODE: ${{ inputs.mode == 'merge' && 'merge' || 'verify' }}");
+  const permissions = controllerJob.match(/    permissions:\n([\s\S]*?)    steps:/)![1]!;
+  expect(permissions).toBe('      contents: write\n      pull-requests: write\n      issues: read\n      checks: read\n      statuses: read\n');
+  for (const text of ["github.ref == 'refs/heads/main'", "github.actor == 'MightyMulligan-ops'", "github.actor_id == '353505747'", "github.run_attempt == '1'"]) expect(controllerJob).toContain(text);
+  const f = fixture(); f.env.SOVEREIGN_MERGE_MODE = 'verify';
+  await expect(merge(f.api, f.env)).resolves.toMatchObject({eligible: true, merged: false});
+  expect(mutations(f)).toEqual([]);
+  (f.data['/rulesets/1'] as Record<string, unknown>).bypass_actors = undefined;
+  await expect(merge(f.api, f.env)).rejects.toThrow('ruleset-bypass-metadata-missing');
+  expect(mutations(f)).toEqual([]);
+});
+test('the helper rejects an unmapped controller mode rather than acquiring mutation authority', async () => {
+  const f = fixture(); f.env.SOVEREIGN_MERGE_MODE = 'verify_controller';
+  await expect(merge(f.api, f.env)).rejects.toThrow('merge-mode');
+  expect(mutations(f)).toEqual([]);
+});

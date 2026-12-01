@@ -23,17 +23,18 @@ separate owner-authorized feature; it does not reset the original history.
 | Intake | Non-paid owner-dispatch packet; positive live intake82 passed, duplicate intake95 was refused; no model launch or execution reservation |
 | Conditional merge verification | Read-only verification failed closed on unavailable settings evidence: initial ruleset evidence, then the native repository switch; owner-level reads confirm enabled settings but do not substitute for controller proof. Draft116 remains ineligible |
 | Emergency handling | Live completed legacy-run inspection passed, retained UNKNOWN provider termination and released no claims; active cancellation is separately covered by offline fixtures |
-| Legacy paid queue | Workflow state is `disabled_manually`; both requested flag PATCH/read operations remain integration-denied403, so their values are unknown |
-| Unattended paid execution | BLOCKED pending current project/key, spend, bounded exposure and provider-session reconciliation proof |
+| Legacy paid queue | Workflow remains `disabled_manually`; live native context confirms both activation flags are `true`. Both requested PATCHes to false returned403; owner administration is still required |
+| Unattended paid execution | BLOCKED: key/model access verified, but project binding, spend/accounting, bounded exposure and termination remain unverified |
 | Production | Deferred; no verified deployment target/workflow, and no infrastructure provisioned |
 
 The protected legacy configuration still contains an enabled signed manifest for
 2026-11-16 Eastern, expired and tied to stale main5318005. The inspected durable
 ledger has no active claim and zero runs; no competing Actions run was observed
 at integration preflight. This does not prove there is no unresolved provider
-session. The historical completed-but-retained session recorded in
-[SOVEREIGN_PIPELINE_REPAIR.md](SOVEREIGN_PIPELINE_REPAIR.md) needs fresh provider
-inspection. Preserve it, its artifacts and all protected refs/history.
+session. The historical retained session recorded in
+[SOVEREIGN_PIPELINE_REPAIR.md](SOVEREIGN_PIPELINE_REPAIR.md) was freshly inspected
+as idle. Preserve it, its artifacts and all protected refs/history; idle is not
+proof of termination.
 
 Repository variable administration returns403 even though workflow dispatch is
 available. The verification job also fails closed when its GITHUB_TOKEN cannot
@@ -47,6 +48,33 @@ budget target. Treat this as owner-reported evidence until current enforcement,
 key association, actual remaining allowance, competing consumers and in-flight
 exposure can be verified. No limit or credential was changed; no paid task was
 launched.
+
+## Current live inspection evidence
+
+[GET-only inspection run46767820571](https://github.com/MightyMulligan-ops/strategy-game/actions/runs/46767820571)
+ran trusted main `1a8df0ff2d7d22f18f6baf4125f02ca3022e1fc0` after protected
+[PR118](https://github.com/MightyMulligan-ops/strategy-game/pull/118) integration.
+Both inspection jobs succeeded; no inference or provider mutation was invoked.
+
+- The existing protected key read the pinned model successfully (HTTP200).
+- The complete bounded inventory visible to that credential contained one idle
+  session, zero in-progress/requires-action/failed/budget-reached sessions. The
+  exact historical session was also verified idle. This is a project-visible
+  snapshot, not a global execution lock or termination proof.
+- Organization spend-limit GET returned403. No independent project ID was
+  available, so no project lookup was attempted. Key/project binding and current
+  spend, remaining allowance, enforcement and aggregate exposure remain unknown.
+- The credential-free native flag job reported both legacy variables `true`.
+  Subsequent requests to set each to `false` returned403 with no changes. An owner
+  with repository variable administration must disable both; do not re-enable the
+  queue meanwhile. Its disabled state, expired manifest and stale source scope
+  remain separate safeguards, not substitutes for setting the flags false.
+- The report explicitly retains BLOCKED paid execution and false binding,
+  termination and claim-release proof. No new key or increased limit was used.
+
+The sanitized artifact names are `sovereign-provider-inspection-46767820571` and
+`sovereign-legacy-flags-46767820571`. Preserve them with the run record. A successful
+probe job means evidence was collected, not that activation passed.
 
 ## Native configuration and roles
 
@@ -158,7 +186,13 @@ Unmerged work is in review, not shipped.
 ## Conditional merge and production boundaries
 
 **Sovereign conditional merge** has `pr_number`, exact `head_sha`, `routine_change` and `mode` inputs. The Owner/Lead must classify the complete change as routine and pure-engine; the default classification is false. Paths alone do not establish security sensitivity.
-`mode=verify` is the default read-only eligibility check. `mode=merge` additionally
+`mode=verify` is the default read-only eligibility check.
+`mode=verify_controller` runs the same read-only helper under the existing merge
+job token, to verify what the actual controller can observe. It cannot select
+the helper write path: only literal `mode=merge` maps to helper `merge`, and all
+other accepted workflow modes map to helper `verify`. No permissions are added.
+Use controller verification before claiming the guarded route is operational.
+`mode=merge` additionally
 requires the live repository `allow_auto_merge` setting to be exactly true, current trusted-main workflow code,
 verified protection rules and strict successful required checks. Routine independent review is optional; unresolved change requests block merging, and GitHub enforces all configured review requirements without bypass. The effective main rulesets must have no bypass actors; inherited rule sources are conservatively unsupported. Forks, changed head, sensitive paths, missing
 checks or unresolved evidence fail closed. Do not weaken protections to make a

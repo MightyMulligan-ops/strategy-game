@@ -1,5 +1,26 @@
 # Development status
 
+## Controller verification — activation repair 2/2, candidate
+
+Protected PR118 merged as `1a8df0ff2d7d22f18f6baf4125f02ca3022e1fc0` after
+independent exact-head review and successful required CI run46766871631: both
+Application checks and PostgreSQL integration tests passed (331 DB cases, no skips).
+Live GET-only inspection run46767820571 verified model access and one idle visible
+session, but organization-limit access returned403, project binding/accounting
+remain unknown, and native observation found both legacy flags true. Both PATCH
+requests to false returned403. The queue remains disabled; paid work remains off.
+
+Activation repair **2/2** adds `verify_controller`, using the existing merge job
+and unchanged token permissions with a fixed expression mapping to the read-only
+helper. Only literal `merge` can select writes. Default verification stays
+read-only. No protection checks, draft restriction or error condition is relaxed.
+Two regression cases cover safe mode mapping, permissions, missing-bypass denial
+and zero mutations; **46 focused tests**, scripts TypeScript and actionlint passed.
+Full local build, typecheck and lint passed; **2,605 tests passed** with **331
+intentional database skips**. Independent final review found no required fixes.
+Successful exact-head hosted CI remains mandatory before integration; no further
+repair budget is available for this activation feature.
+
 ## Protected-key read-only inspection — 2026-12-01, candidate
 
 Following protected integration of115 and117 (main6fc2684), the owner explicitly
