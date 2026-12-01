@@ -22,8 +22,7 @@ Historical prompts and evidence remain available under their original scope.
 Read-only GitHub inspection on 2026-12-01 found active main ruleset 27421176,
 no bypass actors, deletion/force-push denial, required PRs and GitHub Actions
 checks named **Application checks** and **PostgreSQL integration tests**.
-Strict up-to-date checks are false and the required approval count is zero.
-Those settings do not satisfy the new merge gate. The read-only effective-rules API is available; the legacy protection API is not needed by the gate. Legacy branch-protection and
+Strict up-to-date checks are false, which does not satisfy the new merge gate. The required approval count is zero; routine review remains optional under the owner policy. The read-only effective-rules API is available; the legacy protection API is not needed by the gate. Legacy branch-protection and
 repository-variable APIs return 403 to the current integration; an inaccessible
 setting is unknown. Repository auto-merge was false at inspection. Do not infer
 settings from old reports or treat green tests as operational activation.
@@ -146,11 +145,10 @@ Unmerged work is in review, not shipped.
 
 ## Conditional merge and production boundaries
 
-**Sovereign native merge** has `pr_number`, exact `head_sha`, and `mode` inputs.
+**Sovereign conditional merge** has `pr_number`, exact `head_sha`, `routine_change` and `mode` inputs. The Owner/Lead must classify the complete change as routine and pure-engine; the default classification is false. Paths alone do not establish security sensitivity.
 `mode=verify` is the default read-only eligibility check. `mode=merge` additionally
 requires `SOVEREIGN_AUTO_MERGE_ENABLED=true`, current trusted-main workflow code,
-verified protection rules, strict required checks, stale-approval dismissal and
-at least one required independent human approval, last-push approval and resolved review threads. The effective main rulesets must have no bypass actors; inherited rule sources are conservatively unsupported. Forks, changed head, sensitive paths, missing
+verified protection rules and strict successful required checks. Routine independent review is optional; unresolved change requests block merging, and GitHub enforces all configured review requirements without bypass. The effective main rulesets must have no bypass actors; inherited rule sources are conservatively unsupported. Forks, changed head, sensitive paths, missing
 checks or unresolved evidence fail closed. Do not weaken protections to make a
 candidate eligible. The routine automatic path excludes security, automation and
 production changes; those need their applicable independent review and separate
@@ -232,9 +230,8 @@ The native team was implemented by a Development Specialist under Lead-owned
 integration and independently reviewed by the QA/Review Specialist. The original
 AGENTS.md body is preserved verbatim. Initial focused validation found a test
 matcher/type error; repair cycle **1/2** also addressed the independent review's
-overly broad ruleset-bypass finding by checking effective main rulesets only.
-The repaired candidate passed 68 focused automation tests and script TypeScript
-checks. The installed Codex CLI read the trusted project configuration through
+overly broad ruleset-bypass finding by checking effective main rulesets only. Repair cycle **2/2** removed an unrequested mandatory human-approval gate for routine changes and added explicit Owner/Lead routine classification; GitHub still enforces all existing review requirements, and security/automation/production work remains outside this automatic path.
+The first repaired candidate passed 68 focused automation tests and script TypeScript checks. Final cycle-two validation passed 67 focused tests, 2,528 full application tests (331 intentional database skips), build, typecheck, lint and diff checks; independent re-review found no required fixes. Exact published-head CI is recorded in the PR. The installed Codex CLI read the trusted project configuration through
 its configuration API in a temporary credential-free test home: agents enabled,
 concurrent specialists 2, root/default reasoning high. No model turn was started.
 Standalone TOML identities and required fields parse successfully.

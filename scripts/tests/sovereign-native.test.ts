@@ -9,12 +9,12 @@ function fixture() {
     GITHUB_ACTOR: 'MightyMulligan-ops', GITHUB_ACTOR_ID: String(ownerId),
     SOVEREIGN_ISSUE: '95', SOVEREIGN_BASE_SHA: base, SOVEREIGN_ISSUE_SHA256: issueDigest('Feature', 'bounded scope'),
     SOVEREIGN_PR: '200', SOVEREIGN_HEAD_SHA: head, SOVEREIGN_MERGE_MODE: 'verify',
+    SOVEREIGN_ROUTINE_CHANGE: 'true',
     SOVEREIGN_AUTO_MERGE_ENABLED: 'true', SOVEREIGN_STOP_RUN_ID: '100'};
   const rules = [
     {type: 'required_status_checks', parameters: {strict_required_status_checks_policy: true, do_not_enforce_on_create: false,
       required_status_checks: ['Application checks', 'PostgreSQL integration tests'].map(context => ({context, integration_id: 15368}))}},
-    {type: 'pull_request', parameters: {required_approving_review_count: 1, dismiss_stale_reviews_on_push: true,
-      require_last_push_approval: true, required_review_thread_resolution: true}},
+    {type: 'pull_request', parameters: {required_approving_review_count: 0, dismiss_stale_reviews_on_push: false}},
     {type: 'non_fast_forward'}, {type: 'deletion'}
   ];
   const data: Record<string, unknown> = {
@@ -31,7 +31,7 @@ function fixture() {
     [`/commits/${head}/check-runs?filter=latest&per_page=100&page=1`]: {check_runs: ['Application checks', 'PostgreSQL integration tests'].map(name =>
       ({name, status: 'completed', conclusion: 'success', head_sha: head, app: {id: 15368}}))},
     [`/commits/${head}/statuses?per_page=100&page=1`]: [],
-    '/pulls/200/reviews?per_page=100&page=1': [{state: 'APPROVED', commit_id: head, user: {id: 2, type: 'User'}}],
+    '/pulls/200/reviews?per_page=100&page=1': [],
     '/actions/runs/100': {id: 100, repository: {full_name: REPO}, path: '.github/workflows/sovereign-overnight-queue.yml', head_branch: 'main', status: 'in_progress'}
   };
   const calls: {method: string; path: string; body: unknown}[] = [];
@@ -71,14 +71,15 @@ test('verify is read-only and merge passes exact expected head to native GitHub 
   f.env.SOVEREIGN_MERGE_MODE = 'merge'; expect(await merge(f.api, f.env)).toMatchObject({merged: true});
   expect(mutations(f)).toEqual([{method: 'PUT', path: '/pulls/200/merge', body: {sha: head, merge_method: 'squash'}}]);
 });
-test.each(['disabled', 'strict', 'required-review', 'bypass', 'fork', 'draft', 'head', 'protected-file', 'failed-check', 'pending-check', 'forged-check', 'missing-check', 'status', 'stale-review', 'self-review', 'changes-requested'])(
+test.each(['disabled', 'unclassified', 'strict', 'required-pr', 'bypass', 'fork', 'draft', 'head', 'protected-file', 'failed-check', 'pending-check', 'forged-check', 'missing-check', 'status', 'changes-requested'])(
   'conditional merge refuses %s without writes', async kind => {
     const f = fixture(); f.env.SOVEREIGN_MERGE_MODE = 'merge';
     const pr = f.data['/pulls/200'] as Record<string, unknown>;
     const checks = f.data[`/commits/${head}/check-runs?filter=latest&per_page=100&page=1`] as {check_runs: Record<string, unknown>[]};
     if (kind === 'disabled') delete f.env.SOVEREIGN_AUTO_MERGE_ENABLED;
+    if (kind === 'unclassified') delete f.env.SOVEREIGN_ROUTINE_CHANGE;
     if (kind === 'strict') f.rules[0]!.parameters!.strict_required_status_checks_policy = false;
-    if (kind === 'required-review') f.rules[1]!.parameters!.required_approving_review_count = 0;
+    if (kind === 'required-pr') f.rules.splice(1, 1);
     if (kind === 'bypass') f.data['/rulesets/1'] = {bypass_actors: [{actor_id: 1}]};
     if (kind === 'fork') pr.head = {ref: 'sovereign/issue-95', sha: head, repo: {full_name: 'evil/fork'}};
     if (kind === 'draft') pr.draft = true;
@@ -89,8 +90,6 @@ test.each(['disabled', 'strict', 'required-review', 'bypass', 'fork', 'draft', '
     if (kind === 'forged-check') checks.check_runs[0]!.app = {id: 999};
     if (kind === 'missing-check') checks.check_runs.pop();
     if (kind === 'status') f.data[`/commits/${head}/statuses?per_page=100&page=1`] = [{context: 'extra', state: 'pending'}];
-    if (kind === 'stale-review') f.data['/pulls/200/reviews?per_page=100&page=1'] = [{state: 'APPROVED', commit_id: base, user: {id: 2, type: 'User'}}];
-    if (kind === 'self-review') f.data['/pulls/200/reviews?per_page=100&page=1'] = [{state: 'APPROVED', commit_id: head, user: {id: ownerId, type: 'User'}}];
     if (kind === 'changes-requested') f.data['/pulls/200/reviews?per_page=100&page=1'] = [{state: 'APPROVED', commit_id: head, user: {id: 2, type: 'User'}}, {state: 'CHANGES_REQUESTED', commit_id: head, user: {id: 3, type: 'User'}}];
     await expect(merge(f.api, f.env)).rejects.toThrow(); expect(mutations(f)).toEqual([]);
   });

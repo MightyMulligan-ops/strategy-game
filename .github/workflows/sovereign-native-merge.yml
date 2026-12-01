@@ -7,8 +7,13 @@ on:
         type: string
         required: true
       head_sha:
-        description: 'Exact independently reviewed PR head'
+        description: 'Exact owner-authorized PR head'
         type: string
+        required: true
+      routine_change:
+        description: 'Owner/Lead classification: routine pure-engine change; no security, automation or production behavior'
+        type: boolean
+        default: false
         required: true
       mode:
         description: 'Verify by default; merge additionally requires activation and all safeguards'
@@ -41,12 +46,13 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
-      - name: Verify current protection and exact reviewed head
+      - name: Verify current protection and exact authorized head
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SOVEREIGN_PR: ${{ inputs.pr_number }}
           SOVEREIGN_HEAD_SHA: ${{ inputs.head_sha }}
           SOVEREIGN_MERGE_MODE: verify
+          SOVEREIGN_ROUTINE_CHANGE: ${{ inputs.routine_change }}
         run: node --experimental-strip-types scripts/sovereign-native.ts merge
   merge:
     if: >-
@@ -69,11 +75,12 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
-      - name: Merge only the exact reviewed and passing head
+      - name: Merge only the exact authorized and passing head
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SOVEREIGN_PR: ${{ inputs.pr_number }}
           SOVEREIGN_HEAD_SHA: ${{ inputs.head_sha }}
           SOVEREIGN_MERGE_MODE: merge
+          SOVEREIGN_ROUTINE_CHANGE: ${{ inputs.routine_change }}
           SOVEREIGN_AUTO_MERGE_ENABLED: ${{ vars.SOVEREIGN_AUTO_MERGE_ENABLED }}
         run: node --experimental-strip-types scripts/sovereign-native.ts merge

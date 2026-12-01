@@ -33,12 +33,11 @@ Full database-free tests: **2,529 passed / 331 intentionally skipped**, 124 pass
 files / 23 skipped. The initial offline install lacked registry metadata; a normal
 frozen install passed supply-chain policy without changing it. Actionlint 1.7.12
 passed all four changed workflows (unavailable shellcheck/pyflakes disabled).
-Current-head hosted CI and publication evidence belong in the PR, avoiding a
+Cycle two removes an unrequested mandatory human-approval prerequisite for routine changes and adds explicit Owner/Lead routine classification. The exact-head GitHub merge continues to enforce all existing review rules and reject unresolved change requests; sensitive changes are excluded. This uses repair cycle **2/2**. Fresh independent review found no required fixes; final local build/typecheck/lint passed with **2,528 tests passed / 331 intentional skips** and **67 focused tests passed**. The first published head8998a02 passed both hosted checks in run46684073089, including331 PostgreSQL tests and the real isolated validator smoke. Fresh hosted CI is required for the final correction head. Current-head hosted CI and publication evidence belong in the PR, avoiding a
 self-referential commit claim. Local database skips do not verify PostgreSQL.
 
 Activation remains limited. Effective main rules require both GitHub Actions CI
-checks and have no bypass, but strict up-to-date checks are false and approvals
-zero, so the new merge gate denies execution. Repository auto-merge remains false;
+checks and have no bypass, but strict up-to-date checks are false, so the new merge gate denies execution. Required approvals are zero; routine review remains optional while GitHub enforces its configured rules. Repository auto-merge remains false;
 no rule/setting was changed. Variables and legacy protection APIs returned 403.
 Protected signed paid configuration is enabled but expired (2026-11-16 Eastern)
 and tied to stale baseline5318005; the observed ledger has no active claim and zero

@@ -81,10 +81,8 @@ async function protection(api: NativeApi): Promise<void> {
   requireFact(rules.some(r => {
     if (r.type !== 'pull_request') return false;
     const p = row(r.parameters);
-    return typeof p.required_approving_review_count === 'number' && p.required_approving_review_count >= 1 &&
-      p.dismiss_stale_reviews_on_push === true && p.require_last_push_approval === true &&
-      p.required_review_thread_resolution === true;
-  }), 'required-current-review-missing');
+    return typeof p.required_approving_review_count === 'number' && p.required_approving_review_count >= 0;
+  }), 'required-pr-rule-missing');
   requireFact(rules.some(r => r.type === 'non_fast_forward') && rules.some(r => r.type === 'deletion'), 'protected-history-missing');
   // Effective rules identify the sets actually applying to main. Config/ledger-only
   // rulesets may have their own restricted App bypass and must remain untouched.
@@ -120,6 +118,7 @@ export async function merge(api: NativeApi, env: NodeJS.ProcessEnv): Promise<Row
   const pr = number(env.SOVEREIGN_PR), head = sha(env.SOVEREIGN_HEAD_SHA), base = await mainSha(api);
   requireFact(env.GITHUB_SHA === base, 'trusted-workflow-baseline-drift');
   requireFact(env.SOVEREIGN_MERGE_MODE === 'verify' || env.SOVEREIGN_MERGE_MODE === 'merge', 'merge-mode');
+  requireFact(env.SOVEREIGN_ROUTINE_CHANGE === 'true', 'routine-classification-required');
   if (env.SOVEREIGN_MERGE_MODE === 'merge') requireFact(env.SOVEREIGN_AUTO_MERGE_ENABLED === 'true', 'merge-disabled');
   await protection(api);
   const initial = await currentPr(api, pr, head, base);
@@ -148,9 +147,9 @@ export async function merge(api: NativeApi, env: NodeJS.ProcessEnv): Promise<Row
     const user = row(review.user);
     requireFact(typeof user.id === 'number', 'review-user'); latest.set(user.id, review);
   }
-  requireFact(![...latest.values()].some(r => r.state === 'CHANGES_REQUESTED') &&
-    [...latest.values()].some(r => r.state === 'APPROVED' && r.commit_id === head &&
-      row(r.user).id !== OWNER_ID && row(r.user).type === 'User'), 'independent-current-review-missing');
+  requireFact(![...latest.values()].some(r => r.state === 'CHANGES_REQUESTED'), 'unresolved-change-request');
+  // Routine independent review is optional. GitHub enforces every review requirement
+  // actually configured on the branch when processing the exact-head merge below.
   requireFact(await mainSha(api) === base, 'base-drift');
   const final = await currentPr(api, pr, head, base);
   requireFact(final.mergeable === true && final.mergeable_state === 'clean', 'merge-not-clean');
