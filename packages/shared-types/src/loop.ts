@@ -1,4 +1,4 @@
-import { CityBalanceSchema, CityEditSchema, CityPlanSchema, CityProjectionSchema, CityReportEntrySchema } from './city-economy.js';
+import { CapitalHoldStateSchema, CityBalanceSchema, CityEditSchema, CityPlanSchema, CityProjectionSchema, CityReportEntrySchema } from './city-economy.js';
 import {z} from 'zod';
 import {TurnRecordSchema} from './index.js';
 import {identifier,nonnegativeInteger,positiveInteger} from './primitives.js';
@@ -51,9 +51,14 @@ const cityFormation=CombatOwnFormationSchema.unwrap().extend({
 }).readonly();
 export const CityCurrentSchema=z.strictObject({...LoopCurrentSchema.shape,schemaVersion:z.literal(3),profile:cityProfile,
  formations:z.array(cityFormation),cities:z.array(CityProjectionSchema).length(3),balance:CityBalanceSchema,
- cityPlan:CityPlanSchema
+ cityPlan:CityPlanSchema,
+ objective:z.strictObject({ state: CapitalHoldStateSchema, viewerPlayerId: identifier }).optional()
 }).superRefine((v,c)=>{
- if(v.matchId!==v.turn.gameId||!LoopTurnNumberSchema.safeParse(v.turn.turnNumber).success||!['open','closed'].includes(v.turn.status)||
+ const decisive=v.objective?.state.decisiveTurn;
+ const validStatus=decisive==null?['open','closed'].includes(v.turn.status):
+  v.turn.status==='resolved'&&decisive===v.turn.turnNumber&&v.own.orders.length===0&&
+  v.cityPlan.recruitment.length===0&&v.cityPlan.dispatches.length===0;
+ if(v.matchId!==v.turn.gameId||!LoopTurnNumberSchema.safeParse(v.turn.turnNumber).success||!validStatus||
     v.formations.some(f=>!europePointInScenario(f.position))||v.own.orders.some(o=>!europePointInScenario(o.destination)))
   c.addIssue({code:'custom',message:'Invalid city current turn'});
 });

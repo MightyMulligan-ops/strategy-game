@@ -38,6 +38,7 @@ export class LoopRepository{
   const parsed=LoopCommandSchema.safeParse(input);if(!parsed.success||!LoopTurnNumberSchema.safeParse(n).success)throw new MovementDraftError('INVALID_REQUEST');if(parsed.data.turnNumber!==n)throw new MovementDraftError('WRONG_TURN');
   try{const r=await this.client.$transaction(async tx=>{
    await loopMember(tx,id,identity);if(!await bounded(tx,id,10000))throw new MovementDraftError('UNSUPPORTED_RUNTIME');const actor=await loopMember(tx,id,identity),a=await readLoop(tx,id);
+   if(a.state.turn.status==='resolved')throw new MovementDraftError('TURN_CLOSED');
    if(a.state.turn.turnNumber!==n)throw new MovementDraftError('WRONG_TURN');const c=parsed.data,out=applyLoop(a.state,a.snapshot,a.archive,actor,c,this.clock());
    if(out.draft){const next=out.draft,scope={matchId:id,turnNumber:BigInt(n),playerId:actor};
     await tx.playerSubmissionRevision.create({data:{...scope,revision:BigInt(next.revision),kind:c.kind==='set_ready'?'SET_READY':c.kind==='replace_orders'?'REPLACE_ORDERS':c.kind==='city_edit'?'CITY_EDIT':'CANCEL_ORDER',ready:next.ready,orders:json(next.orders),command:json(c),...(next.city?{cityDraft:json(next.city)}:{})}});
@@ -60,11 +61,12 @@ export class LoopRepository{
   await tx.turn.update({where:{matchId_number:{matchId:id,number:a.row.number}},data:{status:'RESOLVING'}});
   const result=resolveLoop(a.snapshot,a.row.frozenInput.payload,a.archive);
   // Sample only after complete pure resolution, while the same parent lock is held.
-  const next=openLoopNext(a.state,this.clock()),scope={matchId:id,turnNumber:a.row.number};
+  const finished=result.kind==='city_loop_result'&&result.nextState.objective?.decisiveTurn!=null;
+  const next=finished?null:openLoopNext(a.state,this.clock()),scope={matchId:id,turnNumber:a.row.number};
   await tx.gameSnapshotRecord.create({data:{matchId:id,stateVersion:a.row.number,completedTurnNumber:a.row.number,snapshotId:result.nextState.snapshotId,payload:json(result.nextState)}});
-  await tx.resolutionResult.create({data:{...scope,nextStateVersion:a.row.number,resolutionId:result.resolutionId,payload:json({schemaVersion:result.kind==='city_loop_result'?3:result.kind==='europe_loop_result'?2:1,kind:result.kind==='city_loop_result'?'city_loop_commit':result.kind==='europe_loop_result'?'europe_loop_commit':'loop_commit',result,nextOpenedAtMs:next.turn.openedAtMs})}});
+  await tx.resolutionResult.create({data:{...scope,nextStateVersion:a.row.number,resolutionId:result.resolutionId,payload:json({schemaVersion:result.kind==='city_loop_result'?3:result.kind==='europe_loop_result'?2:1,kind:result.kind==='city_loop_result'?'city_loop_commit':result.kind==='europe_loop_result'?'europe_loop_commit':'loop_commit',result,nextOpenedAtMs:next?.turn.openedAtMs??null})}});
   await tx.turn.update({where:{matchId_number:{matchId:id,number:a.row.number}},data:{status:'RESOLVED'}});
-  await insertLoopTurn(tx,next,result.nextState);
+  if(next)await insertLoopTurn(tx,next,result.nextState);
   await tx.match.update({where:{id},data:{currentStateVersion:a.row.number}});return true;
  },{isolationLevel:'ReadCommitted',timeout:timeout+1000,maxWait:timeout})}
  async process(id:string,timeout:number){const closed=await this.closeDue(id,timeout);return await this.resolveClosed(id,timeout)||closed}

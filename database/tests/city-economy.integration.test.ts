@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { CITY_RUNTIME } from "@strategy-game/shared-types/server";
+import { CITY_CAPITAL_HOLD_RUNTIME, CITY_RUNTIME } from "@strategy-game/shared-types/server";
 import { CITY_PROFILE, CityCurrentSchema } from "@strategy-game/shared-types";
 import { createDatabaseClient, FormationReadRepository, LobbyRepository, LoopRepository, testDatabaseUrl, WorldRepository } from "../src/index.js";
 
@@ -17,14 +17,15 @@ describe.skipIf(process.env.RUN_DATABASE_TESTS!=="1")("city economy with fresh h
   matches.length=0;accounts.length=0;
  });
  afterAll(async()=>{await client?.$disconnect()});
- async function fresh(startingCredits?:number){
-  const lobbies=new LobbyRepository(client,undefined,Date.now,CITY_RUNTIME);
+ async function fresh(startingCredits?:number, victory?: {holdTurns?:1|2|3}){
+  const lobbies=new LobbyRepository(client,undefined,Date.now,victory?CITY_CAPITAL_HOLD_RUNTIME:CITY_RUNTIME);
   const members=await Promise.all([0,1,2].map(async()=>{
    const id=randomUUID(),username=`U${id.replaceAll("-","").slice(0,20)}`;
    accounts.push(id);await client.playerIdentity.create({data:{id,username,usernameKey:username.toLowerCase()}});return id;
   }));
   const [host,guest,outsider]=members as [string,string,string];
-  const lobby=await lobbies.createLobby(host,{name:"Cities",playerCapacity:2,turnDurationMs:300000,visibility:"PUBLIC",...(startingCredits===undefined?{}:{startingCredits})});
+  const lobby=await lobbies.createLobby(host,{name:"Cities",playerCapacity:2,turnDurationMs:300000,visibility:"PUBLIC",
+   ...(startingCredits===undefined?{}:{startingCredits}),...(victory?.holdTurns?{capitalHoldTurns:victory.holdTurns}:{})});
   const id=lobby.lobbyId;matches.push(id);await lobbies.joinLobby(id,guest);
   for(const actor of [host,guest])await lobbies.setReady(id,actor,true);
   await lobbies.startLobby(id,host);
@@ -39,6 +40,90 @@ describe.skipIf(process.env.RUN_DATABASE_TESTS!=="1")("city economy with fresh h
   const buy=(cityId:string,quantity=1,recruitmentId=randomUUID(),unitType="INFANTRY")=>({kind:"city_edit",edit:{kind:"recruit",cityId,unitType,quantity,recruitmentId}});
   return {id,lobby,host,guest,outsider,repo,current,send,ready,buy};
  }
+ async function approach(victory: {holdTurns?:1|2|3}){
+  const f=await fresh(undefined,victory);
+  const attacker=(await f.current()).ownedLocationIds.includes("madrid")?f.host:f.guest;
+  const defender=attacker===f.host?f.guest:f.host;
+  async function move(actor:string,x:number,y:number){
+   const view=await f.current(actor),army=view.formations[0]!,city=view.cities.find(c=>c.garrisonId===army.formationId);
+   if(city){
+    await f.send(actor,{kind:"city_edit",edit:{kind:"dispatch",dispatch:{dispatchId:randomUUID(),
+     cityId:city.cityId,unitIds:army.units.map(u=>u.unitId),destination:{x,y}}}});
+   }else{
+    await f.send(actor,{kind:"replace_orders",orders:[{orderId:randomUUID(),type:"move",stackId:army.formationId,destination:{x,y}}]});
+   }
+  }
+  async function close(){await f.ready(attacker);await f.ready(defender);}
+  async function settle(){await close();expect(await f.repo.resolveClosed(f.id,15000)).toBe(true);}
+  await move(attacker,550,340);
+  await move(defender,946,202);
+  await settle();
+  await move(attacker,750,240);
+  await settle();
+  await move(attacker,946,152);
+  await settle();
+  return {...f,attacker,defender,move,close,settle};
+ }
+ it("pins the default objective and clears its streak when Andorra is retaken",async()=>{
+  const f=await approach({});
+  expect(f.lobby.settings.capitalHoldTurns).toBe(2);
+  const first=await f.current(f.attacker),second=await f.current(f.defender);
+  expect(first.objective?.state).toMatchObject({controllerPlayerId:first.objective?.viewerPlayerId,heldTurns:1,decisiveTurn:null});
+  expect(second.objective?.state).toEqual(first.objective?.state);
+  await f.move(f.attacker,966,122);
+  await f.move(f.defender,946,152);
+  await f.settle();
+  for(const actor of [f.attacker,f.defender]){
+   const view=await f.current(actor);
+   expect(view.turn).toMatchObject({turnNumber:5,status:"open"});
+   expect(view.objective?.state).toMatchObject({controllerPlayerId:null,heldTurns:0,decisiveTurn:null});
+  }
+  expect((await f.current(f.defender)).ownedLocationIds).toEqual(["andorra-la-vella"]);
+ },120000);
+ it("commits the winning turn once, seals storage, and restores both players' final views",async()=>{
+  const f=await approach({holdTurns:2});
+  expect(f.lobby.settings.capitalHoldTurns).toBe(2);
+  await f.send(f.attacker,f.buy("andorra-la-vella"));
+  await f.close();
+  const otherWorker=new LoopRepository(client);
+  const resolved=await Promise.all([f.repo.resolveClosed(f.id,15000),otherWorker.resolveClosed(f.id,15000)]);
+  expect(resolved.sort()).toEqual([false,true]);
+  expect(await client.turn.count({where:{matchId:f.id}})).toBe(4);
+  expect(await client.gameSnapshotRecord.count({where:{matchId:f.id}})).toBe(5);
+  expect(await client.resolutionResult.count({where:{matchId:f.id}})).toBe(4);
+  expect((await client.resolutionResult.findUniqueOrThrow({where:{matchId_turnNumber:{matchId:f.id,turnNumber:4n}}})).payload)
+   .toMatchObject({nextOpenedAtMs:null,result:{nextState:{objective:{decisiveTurn:4}}}});
+  expect(await f.repo.process(f.id,15000)).toBe(false);
+  expect(await f.repo.dueMatches(100)).not.toContain(f.id);
+  await expect(f.ready(f.attacker,false)).rejects.toThrow("TURN_CLOSED");
+  await expect(f.send(f.defender,f.buy("andorra-la-vella"))).rejects.toThrow("TURN_CLOSED");
+  await expect(f.repo.current(f.id,f.outsider)).rejects.toThrow("NOT_FOUND");
+  const decisive=await client.turn.findUniqueOrThrow({where:{matchId_number:{matchId:f.id,number:4n}}});
+  await expect(client.turn.create({data:{matchId:f.id,number:5n,startingStateVersion:4n,status:"OPEN",
+   openedAtMs:decisive.deadlineAtMs,lastObservedAtMs:decisive.deadlineAtMs,deadlineAtMs:decisive.deadlineAtMs+300000n}})).rejects.toThrow();
+  await expect(client.gameSnapshotRecord.updateMany({where:{matchId:f.id,stateVersion:4n},data:{payload:{}}})).rejects.toThrow();
+  const restarted=createDatabaseClient(testDatabaseUrl(process.env.TEST_DATABASE_URL));
+  try{
+   const repo=new LoopRepository(restarted),attacker=await repo.current(f.id,f.attacker),defender=await repo.current(f.id,f.defender);
+   expect(attacker).toEqual(await f.current(f.attacker));
+   expect(defender).toEqual(await f.current(f.defender));
+   const win=CityCurrentSchema.parse(attacker),loss=CityCurrentSchema.parse(defender);
+   expect(win.turn).toMatchObject({turnNumber:4,status:"resolved"});
+   expect(win.objective?.state).toMatchObject({controllerPlayerId:win.objective?.viewerPlayerId,heldTurns:2,decisiveTurn:4});
+   expect(loss.objective?.state).toEqual(win.objective?.state);
+   expect(win.ownedLocationIds).toEqual(expect.arrayContaining(["madrid","andorra-la-vella"]));
+   expect(win.cityPlan).toMatchObject({credits:4300,recruitment:[],dispatches:[]});
+   expect(loss.cityPlan).toMatchObject({credits:2800,recruitment:[],dispatches:[]});
+   expect(win.formations.reduce((n,f)=>n+f.units.length,0)).toBe(7);
+   expect(loss.formations.reduce((n,f)=>n+f.units.length,0)).toBe(6);
+   expect(await repo.history(f.id,4,f.attacker)).toMatchObject({economy:[
+    {kind:"completed"},{kind:"income",cityId:"madrid",amount:400},{kind:"income",cityId:"andorra-la-vella",amount:400}
+   ]});
+   expect(await repo.history(f.id,4,f.defender)).toMatchObject({economy:[]});
+   expect(await repo.history(f.id,3,f.attacker)).toMatchObject({turnNumber:3});
+   await expect(repo.history(f.id,5,f.attacker)).rejects.toThrow("TURN_UNAVAILABLE");
+  }finally{await restarted.$disconnect()}
+ },120000);
  it("pins creation, locks Ready edits, restores private drafts, and opens the next turn with recruits and income",async()=>{
   const f=await fresh(), initial=await f.current(), city=initial.cities.find(c=>c.owned)!;
   expect(f.lobby.settings.startingCredits).toBe(2000);

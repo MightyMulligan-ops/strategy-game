@@ -174,5 +174,7 @@ main:has(.sovereign-command) .account-toggle{display:block;margin-left:auto;min-
 .sovereign-command{display:flex;flex-direction:column;flex:1;min-height:0}
 .command-stage{flex:1;height:auto;min-height:0}
 .command-bar,.command-status{flex-shrink:0}
+.command-objective{display:flex;flex-wrap:wrap;flex-shrink:0;align-items:baseline;gap:4px 16px;padding:7px 18px;background:#121c29;color:#edf0f5;border-bottom:1px solid #6b5b32;font-size:.85rem}
+.command-objective strong{color:#f5d66d}
 .registered-layout:has(.sovereign-command)>.account-panel{display:none;position:fixed;z-index:30;top:60px;right:14px;width:300px;max-width:calc(100% - 28px);max-height:calc(100dvh - 74px);overflow:auto;padding:18px;background:#0e1a26;border:1px solid #536170;border-top:2px solid #d4af37;border-radius:5px;box-shadow:0 8px 35px #0008}
 .registered-layout:has(.sovereign-command)>.account-open{display:flex}

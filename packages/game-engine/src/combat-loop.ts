@@ -6,6 +6,7 @@ import { initialCityEconomy, applyCityEdit, initialCityDraft, settleCityEconomy 
 import { cityCommander, formGarrison } from "./city-garrison.js";
 import {RepeatingCommandSchema as LoopCommandSchema,MovementDraftOrdersSchema,TurnRecordSchema} from '@strategy-game/shared-types';
 import type {RepeatingCommand as LoopCommand,MovementDraftOrder} from '@strategy-game/shared-types';
+import type { CapitalHoldState } from '@strategy-game/shared-types';
 import {RepeatingStateSchema as LoopStateSchema,RepeatingFrozenSchema as LoopFrozenSchema,RepeatingResultSchema as LoopResultSchema,RepeatingRuntimeSchema as LoopRuntimeSchema,LOOP_RUNTIME,EUROPE_RUNTIME,FIRST_COMBAT_SETUP,COMBAT_TURN_RUNTIME_PROFILE} from '@strategy-game/shared-types/server';
 import type {LoopState,LoopFrozen,InitialWorldArchive,CombatInitialSnapshot,CombatFrozenInput,LoopResult} from '@strategy-game/shared-types/server';
 import {planCombatTurn,executeCombatForces,executeCityForces} from './combat-turn.js';
@@ -18,8 +19,23 @@ export class LoopFailure extends Error{constructor(readonly code:string){super(c
 export const loopSame=(a:unknown,b:unknown)=>canonicalJson(a)===canonicalJson(b);
 export type RepeatingDraft = PlayerTurnDraft & {city?: CityDraft};
 const geographic=(s:LoopState)=>s.simulationVersion!=="combat-loop-v1";
-const runtimeFor=(s:LoopState)=>s.kind==="city_loop_state"?CityRuntimeSchema.parse({...CITY_RUNTIME,balance:s.economy.balance}):s.simulationVersion==='europe-playtest-v1'?EUROPE_RUNTIME:LOOP_RUNTIME;
+const runtimeFor=(s:LoopState)=>s.kind==="city_loop_state"?CityRuntimeSchema.parse({
+ ...CITY_RUNTIME,balance:s.economy.balance,...(s.objective?{victoryRules:s.objective.rules}:{})
+}):s.simulationVersion==='europe-playtest-v1'?EUROPE_RUNTIME:LOOP_RUNTIME;
 function seal(value:Omit<LoopState,'snapshotId'>):LoopState{const {snapshotId:previous,...meta}=value as LoopState;void previous;return LoopStateSchema.parse({...meta,snapshotId:`loop-state:${auditHash(meta)}`})}
+
+function capitalController(owners: CityLoopState["cityOwners"]) {
+ const madrid = owners.find(c => c.cityId === "madrid")?.ownerPlayerId;
+ return madrid && owners.find(c => c.cityId === "andorra-la-vella")?.ownerPlayerId === madrid ? madrid : null;
+}
+
+function advanceCapitalHold(previous: CapitalHoldState, owners: CityLoopState["cityOwners"], turn: number): CapitalHoldState {
+ const controllerPlayerId = capitalController(owners);
+ const heldTurns = controllerPlayerId === null ? 0 :
+  controllerPlayerId === previous.controllerPlayerId ? previous.heldTurns + 1 : 1;
+ return { rules: previous.rules, controllerPlayerId, heldTurns, decisiveTurn: heldTurns === previous.rules.holdTurns ? turn : null };
+}
+
 export function planLoop(config:unknown,players:unknown,archive:InitialWorldArchive,runtime:unknown=LOOP_RUNTIME,setup?:unknown):{runtimeProfile:ReturnType<typeof LoopRuntimeSchema.parse>;snapshot:LoopState}{
  const profile=LoopRuntimeSchema.parse(runtime);if(profile.simulationVersion==='iberian-cities-v1')return planCityLoop(config,players,archive,profile);
  const europe=profile.simulationVersion==='europe-playtest-v1';if(europe)validateEuropeScenario(archive);
@@ -40,6 +56,9 @@ export function validateLoopState(input:unknown,archive:InitialWorldArchive):Loo
   new Set(s.cityOwners.map(c=>c.cityId)).size!==s.cityOwners.length||
   s.cityOwners.some(c=>c.ownerPlayerId!==null&&!s.players.some(p=>p.playerId===c.ownerPlayerId)))throw new LoopFailure('INTERNAL_ERROR');
  if(s.kind==="city_loop_state"){
+  const objective=s.objective;
+  if(objective&&(objective.controllerPlayerId!==capitalController(s.cityOwners)||objective.heldTurns>s.stateVersion||
+    objective.decisiveTurn!==null&&objective.decisiveTurn!==s.stateVersion))throw new LoopFailure('INTERNAL_ERROR');
   if(!loopSame(s.economy.treasury.map(p=>p.playerId),s.players.map(p=>p.playerId))||
      s.formations.some(f=>f.garrisonCityId!==null&&(!s.cityOwners.some(c=>c.cityId===f.garrisonCityId&&c.ownerPlayerId===f.ownerPlayerId)||
       !loopSame(f.position,milli(scenarioCity(f.garrisonCityId).position))))||
@@ -86,6 +105,7 @@ export function applyLoop(state:TurnState,snapshot:LoopState,archive:InitialWorl
  }catch(e){if(e instanceof LoopFailure)return {state:observed,error:e.code};throw e}
 }
 export function freezeLoop(state:TurnState,snapshot:LoopState,archive:InitialWorldArchive):LoopFrozen{
+ if(snapshot.kind==='city_loop_state'&&snapshot.objective?.decisiveTurn!=null)throw new LoopFailure('TURN_CLOSED');
  if(state.turn.status!=='closed'||state.turn.turnNumber!==snapshot.stateVersion+1||!loopSame(state.config,snapshot.config)||!loopSame(state.players,snapshot.players))throw new LoopFailure('INTERNAL_ERROR');
  for(const d of state.drafts)previewLoop(snapshot,archive,d.playerId,d.orders);
  const turn=state.turn.turnNumber;
@@ -113,7 +133,8 @@ export function resolveLoop(snapshotInput:unknown,frozenInput:unknown,archive:In
   const motion=executeCityForces(s,f,budget);
   const {economyReports,...settled}=settleCityEconomy(s,f.cityDrafts,motion.captures,motion.units,motion.formations);
   const resolutionId=`loop-result:${auditHash({state:s.snapshotId,frozen:f})}`;
-  const nextState=seal({...s,...settled,stateVersion:s.stateVersion+1,completedTurnNumber:s.completedTurnNumber+1,predecessorResolutionId:resolutionId});
+  const objective=s.objective?advanceCapitalHold(s.objective,settled.cityOwners,f.turn.turnNumber):undefined;
+  const nextState=seal({...s,...settled,...(objective?{objective}:{}),stateVersion:s.stateVersion+1,completedTurnNumber:s.completedTurnNumber+1,predecessorResolutionId:resolutionId});
   return CityLoopResultSchema.parse({schemaVersion:6,kind:'city_loop_result',runtimeProfile:f.runtimeProfile,resolutionId,
    startingSnapshotId:s.snapshotId,turnNumber:f.turn.turnNumber,seed:f.resolutionSeed,seedIdentity:f.seedIdentity,
    nextState,battles:motion.battles,audits:motion.audits,captures:motion.captures,economyReports});
@@ -141,7 +162,8 @@ export function planCityLoop(config: unknown, players: unknown, archive: Initial
   ...u, originalSpawnNodeId: cityOwners.find(c => c.ownerPlayerId === u.ownerPlayerId)!.cityId
  }));
  const seedState = { ...initial, ruleset: profile.ruleset, simulationVersion: profile.simulationVersion,
-  schemaVersion: 12 as const, kind: "city_loop_state" as const, units, cityOwners, economy, formations: [] };
+  schemaVersion: 12 as const, kind: "city_loop_state" as const, units, cityOwners, economy, formations: [],
+  ...(profile.victoryRules ? { objective: { rules: profile.victoryRules, controllerPlayerId: null, heldTurns: 0, decisiveTurn: null } } : {}) };
  const formations = cityOwners.flatMap(city => city.ownerPlayerId === null ? [] :
   [formGarrison(seedState, city.ownerPlayerId, city.cityId, units.filter(u => u.ownerPlayerId === city.ownerPlayerId).map(u => u.unitId))]);
  const commanders = formations.map(f => ({

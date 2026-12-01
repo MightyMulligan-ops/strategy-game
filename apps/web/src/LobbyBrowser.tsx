@@ -3,7 +3,7 @@ import type { SyntheticEvent } from 'react'
 import {
   CreateLobbyRequestSchema, CreateLobbyResponseSchema, JoinLobbyResponseSchema, LeaveLobbyResponseSchema,
   ListLobbiesResponseSchema, SetLobbyReadyResponseSchema, StartLobbyResponseSchema,
-  ViewLobbyResponseSchema, LOBBY_TURN_DURATION_PRESETS_MS,
+  ViewLobbyResponseSchema, LOBBY_TURN_DURATION_PRESETS_MS, DEFAULT_CAPITAL_HOLD_TURNS,
 } from '@strategy-game/shared-types'
 import type { LobbyDetail, LobbySummary } from '@strategy-game/shared-types'
 import { lobbyRequest, LobbyRequestError } from './lobby-api'
@@ -43,6 +43,7 @@ export default function LobbyBrowser({ busy, onBegin, onEnd, onSessionError }: {
   const [name, setName] = useState('')
   const [capacity, setCapacity] = useState('2')
   const [startingCredits, setStartingCredits] = useState('')
+  const [capitalHoldTurns, setCapitalHoldTurns] = useState(String(DEFAULT_CAPITAL_HOLD_TURNS))
   const [turnDuration, setTurnDuration] = useState(String(LOBBY_TURN_DURATION_PRESETS_MS[0]))
   const listRead = useRef<AbortController | null>(null)
   const detailRead = useRef<AbortController | null>(null)
@@ -147,7 +148,8 @@ export default function LobbyBrowser({ busy, onBegin, onEnd, onSessionError }: {
   function create(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
     const parsed = CreateLobbyRequestSchema.safeParse({ schemaVersion: 1,
-      settings: { name, playerCapacity: Number(capacity), turnDurationMs: Number(turnDuration), visibility: 'PUBLIC', ...(startingCredits.trim()?{startingCredits:Number(startingCredits)}:{}) } })
+      settings: { name, playerCapacity: Number(capacity), turnDurationMs: Number(turnDuration), visibility: 'PUBLIC',
+        capitalHoldTurns: Number(capitalHoldTurns), ...(startingCredits.trim()?{startingCredits:Number(startingCredits)}:{}) } })
     if (!parsed.success || parsed.data.settings.playerCapacity!==2) { setActionError('Enter a name without surrounding spaces, two players, and valid turn duration and starting credits.'); return }
     void act('create', parsed.data)
   }
@@ -185,6 +187,7 @@ export default function LobbyBrowser({ busy, onBegin, onEnd, onSessionError }: {
           <span className="badge">{detail.status}</span><h3 className="detail-name">{detail.settings.name}</h3>
           <dl className="lobby-facts"><div><dt>Host</dt><dd>{detail.host.username}</dd></div><div><dt>Players</dt><dd>{detail.participantCount} / {detail.settings.playerCapacity}</dd></div>
             <div><dt>Turn duration</dt><dd>{duration(detail.settings.turnDurationMs)}</dd></div><div><dt>Category</dt><dd>{detail.durationCategory}</dd></div>{detail.settings.startingCredits!==undefined&&<div><dt>Starting credits</dt><dd>{detail.settings.startingCredits.toLocaleString()}</dd></div>}
+            {detail.settings.capitalHoldTurns!==undefined&&<div><dt>Capital hold to win</dt><dd>{detail.settings.capitalHoldTurns} {detail.settings.capitalHoldTurns===1?'turn':'turns'}</dd></div>}
             <div><dt>Your role</dt><dd>{detail.viewer.role.replaceAll('_', ' ')}</dd></div><div><dt>Visibility</dt><dd>Public</dd></div></dl>
           <p>{detail.readyCount} / {detail.participantCount} ready</p>
           <h4>Participants</h4><ul className="roster">{detail.participants.map((player) => <li key={player.playerId}>{player.username}{player.playerId === detail.host.playerId && <span className="muted"> · Host</span>} <span className="badge">{player.ready ? 'READY' : 'NOT READY'}</span></li>)}</ul>
@@ -209,6 +212,11 @@ export default function LobbyBrowser({ busy, onBegin, onEnd, onSessionError }: {
           <label htmlFor="starting-credits">Starting credits per player</label>
           <input id="starting-credits" type="number" min="0" max="1000000000" step="1" value={startingCredits}
             onChange={event=>setStartingCredits(event.target.value)} placeholder="2000" />
+          <label htmlFor="capital-hold-turns">Capital hold to win</label>
+          <select id="capital-hold-turns" value={capitalHoldTurns} onChange={event=>setCapitalHoldTurns(event.target.value)}>
+            <option value="1">1 turn</option><option value="2">2 turns</option><option value="3">3 turns</option>
+          </select>
+          <p className="small muted">Hold Madrid and Andorra la Vella together at the end of consecutive turns.</p>
           <p className="small muted">Public visibility. All settings are fixed after creation.</p>
           <button className="primary" type="submit">{busy ? 'Please wait…' : 'Create lobby'}</button>
         </fieldset></form></section>

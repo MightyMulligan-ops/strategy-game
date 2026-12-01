@@ -8,20 +8,22 @@ import type {FormationMapInteraction} from './europe/map-interaction'
 
 type Current=Extract<RepeatingCurrent,{schemaVersion:2|3}>
 export type PlanningMap=(formation:OwnFormation|null,route:MovementRoute|null,inspection:FormationInspection,context:{view:RepeatingCurrent;choose:((p:{x:number;y:number})=>void)|null;interaction?:FormationMapInteraction})=>ReactNode
-type Props={view:Current;busy:boolean;mutate:(command:RepeatingCommand)=>void;inspect:(turn:number)=>void;map?:PlanningMap|undefined;historyPanel?:ReactNode}
+type Props={view:Current;busy:boolean;mutate:(command:RepeatingCommand)=>void;inspect:(turn:number)=>void;map?:PlanningMap|undefined;historyPanel?:ReactNode;playerName?:((id:string)=>string)|undefined}
 
-export default function EuropeCommand({view,busy,mutate,inspect,map,historyPanel}:Props){
+export default function EuropeCommand({view,busy,mutate,inspect,map,historyPanel,playerName}:Props){
+  const finished=view.turn.status==='resolved'
   const [selected,setSelected]=useState(''),[drawer,setDrawer]=useState<'units'|'orders'|'reports'|'city'|null>(null)
   const [cityId,setCityId]=useState<CityId|null>(null)
   const [dispatch,setDispatch]=useState<{cityId:CityId;formationId:string;unitIds:readonly string[];revision:number}|null>(null)
   const cityView=view.schemaVersion===3?view:null
   const city=cityView?.cities.find(c=>c.cityId===cityId)
   const [destination,setDestination]=useState<{x:string;y:string}>({x:'',y:''})
-  const [historyTurn,setHistoryTurn]=useState(String(Math.max(1,view.turn.turnNumber-1)))
+  const lastCompleted=view.turn.turnNumber-(finished?0:1)
+  const [historyTurn,setHistoryTurn]=useState(String(Math.max(1,lastCompleted)))
   const [now,setNow]=useState(()=>Date.now())
   const [focusRequest,requestFocus]=useState(0)
   const detailsId=useId(),markerId=useId(),heading=useRef<HTMLHeadingElement>(null)
-  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[])
+  useEffect(()=>{if(finished)return;const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[finished])
   useEffect(()=>{if(focusRequest>0)heading.current?.focus({preventScroll:true})},[focusRequest])
   const f=view.formations.find(f=>f.formationId===selected)??null
   const locked=busy||view.turn.status!=='open',editable=!locked&&!view.own.ready
@@ -59,13 +61,26 @@ export default function EuropeCommand({view,busy,mutate,inspect,map,historyPanel
   const seconds=Math.max(0,Math.ceil((view.turn.deadlineAtMs-now)/1000))
   const countdown=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
   const armyNumber=(id:string)=>view.formations.findIndex(f=>f.formationId===id)+1
+  const objective=cityView?.objective
+  const controller=objective?.state.controllerPlayerId
+  const controllerName=controller?(playerName?.(controller)??controller):null
+  const remaining=objective?objective.state.rules.holdTurns-objective.state.heldTurns:0
+  const youControl=controller!=null&&controller===objective?.viewerPlayerId
   return <div className="sovereign-command">
     <header className="command-bar" aria-label="Turn controls">
       <div className="command-title"><span className="eyebrow">EUROPE / SOVEREIGN</span><strong>Turn {view.turn.turnNumber}</strong></div>
-      <nav aria-label="Command panels">{(['units','orders','reports','city'] as const).filter(p=>p!=='city'||cityView).map(panel=><button key={panel} aria-expanded={drawer===panel} onClick={()=>setDrawer(drawer===panel?null:panel)}>{panel==='units'?'Units':panel==='orders'?'Orders':panel==='city'?'Cities':'Reports'}{panel==='units'?' ('+view.formations.reduce((n,f)=>n+f.units.length,0)+')':panel==='orders'?' ('+view.own.orders.length+')':''}</button>)}</nav>
-      <time className="command-clock" aria-label="Informational countdown">{countdown}</time>
-      <button className="command-ready primary" disabled={locked} onClick={()=>mutate({...common,kind:'set_ready',ready:!view.own.ready})}>{busy?'Saving...':view.own.ready?'Become Unready':'Mark Ready'}</button>
+      <nav aria-label="Command panels">{(['units','orders','reports','city'] as const).filter(p=>(p!=='city'||cityView)&&(!finished||p!=='orders')).map(panel=><button key={panel} aria-expanded={drawer===panel} onClick={()=>setDrawer(drawer===panel?null:panel)}>{panel==='units'?'Units':panel==='orders'?'Orders':panel==='city'?'Cities':'Reports'}{panel==='units'?' ('+view.formations.reduce((n,f)=>n+f.units.length,0)+')':panel==='orders'?' ('+view.own.orders.length+')':''}</button>)}</nav>
+      {!finished&&<><time className="command-clock" aria-label="Informational countdown">{countdown}</time>
+      <button className="command-ready primary" disabled={locked} onClick={()=>mutate({...common,kind:'set_ready',ready:!view.own.ready})}>{busy?'Saving...':view.own.ready?'Become Unready':'Mark Ready'}</button></>}
     </header>
+    {objective&&<div className="command-objective" role="status">
+      {finished?<strong>{controllerName} wins on Turn {objective.state.decisiveTurn}.</strong>:<>
+        <strong>{controllerName?`${controllerName} controls both capitals`:'No player controls both capitals'}</strong>
+        <span>{objective.state.heldTurns} / {objective.state.rules.holdTurns} turns held · {remaining} {remaining===1?'turn':'turns'} to win</span>
+        {controller&&!youControl&&<span>{view.turn.status==='closed'?'Combat is resolving. Control updates after settlement.':
+          remaining===1?'Retake Madrid or Andorra la Vella before this turn ends.':`Retake Madrid or Andorra la Vella within ${remaining} turns.`}</span>}
+      </>}
+    </div>}
     <div className="command-stage">
       {map?.(f?{...f,units:[...f.units]}:null,route,inspection,{view,choose,interaction:{selectedId:f?.formationId??null,select,queueMove:editable?queueMove:null,
         selectCity,canDrag:id=>!cityView?.cities.some(c=>c.garrisonId===id)||activeDispatch?.formationId===id}})}
@@ -73,9 +88,9 @@ export default function EuropeCommand({view,busy,mutate,inspect,map,historyPanel
         <div className="section-heading"><h2>{drawer==='units'?'Your forces':drawer==='orders'?'Movement orders':drawer==='city'?'Cities':'Battle reports'}</h2><button aria-label="Close command panel" onClick={()=>setDrawer(null)}>Close</button></div>
         {drawer==='units'&&<>
           <label>Own formation<select value={selected} onChange={e=>select(e.target.value)}><option value="">Select an own formation</option>{view.formations.map((army,i)=><option key={army.formationId} value={army.formationId}>Formation {i+1} - {army.units.length} units</option>)}</select></label>
-          {!view.formations.length&&<p>No surviving own formations. You remain a participant and may Ready with empty orders.</p>}
-          {!f&&view.formations.length>0&&<p>Select an army on the map or from this list. Drag it to queue a move.</p>}
-          {f&&<section id={detailsId} aria-label="Current own formation"><h3 ref={heading} tabIndex={-1}>Formation {armyNumber(f.formationId)}</h3><p>{f.units.length} units. Movement remaining: {Math.max(0,250-distance).toFixed(0)} / 250.</p><ul className="command-units">{f.units.map(unit=><li key={unit.unitId}><span>{unit.kind==='LEADER'?'Lieutenant':'Infantry '+(f.units.filter(u=>u.kind==='INFANTRY').indexOf(unit)+1)}</span><strong>{unit.hp}/{unit.maxHp} HP</strong></li>)}</ul><p>Drag the army to its destination. Movement is planned now and executes when the turn ends.</p>{!f.units.some(u=>u.kind==='LEADER')&&<p>This formation cannot move under the approved leader policy.</p>}<details className="command-diagnostics"><summary>Technical details</summary><p>Current stored position: {f.position.x}, {f.position.y}.</p><p className="formation-id">{f.formationId}</p>{f.units.map(u=><p className="formation-id" key={u.unitId}>{u.unitId} - original spawn {u.originalSpawnNodeId}</p>)}</details></section>}
+          {!view.formations.length&&<p>No surviving own formations.{!finished&&' You remain a participant and may Ready with empty orders.'}</p>}
+          {!f&&view.formations.length>0&&<p>Select an army on the map or from this list.{!finished&&' Drag it to queue a move.'}</p>}
+          {f&&<section id={detailsId} aria-label="Current own formation"><h3 ref={heading} tabIndex={-1}>Formation {armyNumber(f.formationId)}</h3><p>{f.units.length} units.{!finished&&` Movement remaining: ${Math.max(0,250-distance).toFixed(0)} / 250.`}</p><ul className="command-units">{f.units.map(unit=><li key={unit.unitId}><span>{unit.kind==='LEADER'?'Lieutenant':'Infantry '+(f.units.filter(u=>u.kind==='INFANTRY').indexOf(unit)+1)}</span><strong>{unit.hp}/{unit.maxHp} HP</strong></li>)}</ul>{!finished&&<p>Drag the army to its destination. Movement is planned now and executes when the turn ends.</p>}{!finished&&!f.units.some(u=>u.kind==='LEADER')&&<p>This formation cannot move under the approved leader policy.</p>}<details className="command-diagnostics"><summary>Technical details</summary><p>Current stored position: {f.position.x}, {f.position.y}.</p><p className="formation-id">{f.formationId}</p>{f.units.map(u=><p className="formation-id" key={u.unitId}>{u.unitId} - original spawn {u.originalSpawnNodeId}</p>)}</details></section>}
           {!cityView&&<p>Recruitment is not yet available in this scenario.</p>}
         </>}
         {drawer==='city'&&cityView&&<>
@@ -102,9 +117,9 @@ export default function EuropeCommand({view,busy,mutate,inspect,map,historyPanel
           <button disabled={!editable||!f?.units.some(u=>u.kind==='LEADER')||!destination.x.trim()||!destination.y.trim()} onClick={()=>{if(f)queueMove(f.formationId,{x:Number(destination.x),y:Number(destination.y)})}}>Add movement</button>
           <details className="command-diagnostics"><summary>Keyboard / coordinate fallback</summary><p>Optional keyboard alternative to dragging. Select a formation in Units first.</p><label>Destination X<input type="number" value={destination.x} disabled={!editable||!f} onChange={e=>setDestination(p=>({...p,x:e.target.value}))}/></label><label>Destination Y<input type="number" value={destination.y} disabled={!editable||!f} onChange={e=>setDestination(p=>({...p,y:e.target.value}))}/></label></details>
         </>}
-        {drawer==='reports'&&<><fieldset disabled={busy||view.turn.turnNumber===1}><legend>Inspect one completed own turn</legend><label>Completed turn number<input type="number" min={1} max={view.turn.turnNumber-1} value={historyTurn} onChange={e=>setHistoryTurn(e.target.value)}/></label><button onClick={()=>inspect(Number(historyTurn))}>Read own aftermath</button></fieldset>{historyPanel}</>}
+        {drawer==='reports'&&<><fieldset disabled={busy||lastCompleted<1}><legend>Inspect one completed own turn</legend><label>Completed turn number<input type="number" min={1} max={lastCompleted} value={historyTurn} onChange={e=>setHistoryTurn(e.target.value)}/></label><button onClick={()=>inspect(Number(historyTurn))}>Read own aftermath</button></fieldset>{historyPanel}</>}
       </aside>}
     </div>
-    <footer className="command-status"><p role="status">Current Turn {view.turn.turnNumber}: {view.turn.status==='open'?'Planning open':'Resolving on server'}.</p><span>{view.own.ready?'Ready - editing locked':'Unready'} - Updates automatically</span><span>{view.ownedLocationIds.length} {cityView?'owned cities':'controlled camps'}{cityView?` · ${cityView.cityPlan.credits.toLocaleString()} credits`:''}</span></footer>
+    <footer className="command-status"><p role="status">Current Turn {view.turn.turnNumber}: {finished?'Match complete':view.turn.status==='open'?'Planning open':'Resolving on server'}.</p><span>{finished?'Final map and reports':`${view.own.ready?'Ready - editing locked':'Unready'} - Updates automatically`}</span><span>{view.ownedLocationIds.length} {cityView?'owned cities':'controlled camps'}{cityView?` · ${cityView.cityPlan.credits.toLocaleString()} credits`:''}</span></footer>
   </div>
 }
