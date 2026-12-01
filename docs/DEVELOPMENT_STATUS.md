@@ -1,5 +1,59 @@
 # Development status
 
+## Sovereign native team v1.0 — configuration delivery (2026-12-01, unmerged)
+
+Owner-authorized team setup on `codex/sovereign-native-team`, based on main
+`c5eb32f82e6d5ccfe3d1c84b6a32a0266dc8102c`. Current authority covers autonomous
+implementation, bounded repair, draft publication and unchanged hosted disposable
+PostgreSQL CI. Original repository instructions remain verbatim below an additive
+Sovereign override. The parent Lead delegated native files/operating guidance to
+Development and an independent audit/review to QA, with at most two specialists.
+
+Delivered: three current standalone Codex agent definitions, high reasoning and
+two-specialist config, explicit file ownership and two aggregate repair cycles;
+owner-dispatch non-paid intake packets, trusted conditional exact-head merging,
+and independently scheduled emergency Actions cancellation. The retired hosted
+pilot is an inert retirement record; existing queue validation, recovery, required
+CI, protected refs, all branches and open PRs 78/83/84/114 remain preserved.
+[Operating instructions and verified blockers](SOVEREIGN_TEAM.md) consolidate the
+current policy and official documentation findings.
+
+Initial focused checks found a test matcher/type error. Repair cycle **1/2** also
+addressed the independent review's overly broad ruleset-bypass check: only the
+rulesets actually applying to main are considered. Repaired focused tests:
+**68 passed**; scripts TypeScript checks passed. Independent final code and
+documentation review reported no remaining required fixes. Native CLI 0.172.0-alpha.2
+read the trusted project configuration through its configuration API in a temporary
+credential-free test home: agents enabled, concurrency 2, root/default reasoning
+high. TOML required fields parsed, and the original AGENTS.md body was verified
+unchanged. No model turn or provider request was started by these checks.
+
+Pinned pnpm 12.18.0 frozen install, build, typecheck, lint and diff checks passed.
+Full database-free tests: **2,529 passed / 331 intentionally skipped**, 124 passed
+files / 23 skipped. The initial offline install lacked registry metadata; a normal
+frozen install passed supply-chain policy without changing it. Actionlint 1.7.12
+passed all four changed workflows (unavailable shellcheck/pyflakes disabled).
+Cycle two removes an unrequested mandatory human-approval prerequisite for routine changes and adds explicit Owner/Lead routine classification. The exact-head GitHub merge continues to enforce all existing review rules and reject unresolved change requests; sensitive changes are excluded. This uses repair cycle **2/2**. Fresh independent review found no required fixes; final local build/typecheck/lint passed with **2,528 tests passed / 331 intentional skips** and **67 focused tests passed**. The first published head8998a02 passed both hosted checks in run46684073089, including331 PostgreSQL tests and the real isolated validator smoke. Fresh hosted CI is required for the final correction head. Current-head hosted CI and publication evidence belong in the PR, avoiding a
+self-referential commit claim. Local database skips do not verify PostgreSQL.
+
+Activation remains limited. Effective main rules require both GitHub Actions CI
+checks and have no bypass, but strict up-to-date checks are false, so the new merge gate denies execution. Required approvals are zero; routine review remains optional while GitHub enforces its configured rules. Repository auto-merge remains false;
+no rule/setting was changed. Variables and legacy protection APIs returned 403.
+Protected signed paid configuration is enabled but expired (2026-11-16 Eastern)
+and tied to stale baseline5318005; the observed ledger has no active claim and zero
+runs. Inaccessible switches prevent global OFF certification. Platform limits
+redirected to sign-in; actual current monthly enforcement/spend and key/project
+binding remain unverified. No unattended paid execution was activated. No trusted
+production deployment workflow/target exists, so deployment is blocked. No existing
+database access, production operation, paid session, merge or branch deletion occurred.
+
+The intake artifact is evidence, not execution or a lock. Live dispatch requires
+this workflow on main; the separately prepared issue95 pilot will use current
+session authorization and a native atomic Git branch claim, retaining its two-file,
+draft-only/no-merge scope. Until that lifecycle is observed, no end-to-end pilot
+success is claimed.
+
+
 ## PR #99 post-review repair — attempt 1 for COMBAT97-F1/F2 (2026-11-17, unmerged)
 
 The owner explicitly approved the two named findings, bounded repair, regression tests and unchanged hosted fresh disposable PostgreSQL CI in the project conversation: "Approved. Do whatever it takes." This is human-initiated post-review attempt **1/2 for each finding**, separate from the original Stage A 3/5 implementation history and the unrelated clock repair. Existing branch/draft PR `issue/97-multi-force-combat` / [#99](https://github.com/MightyMulligan-ops/strategy-game/pull/99) is reused. Verified starting head `2b6847594323de25b81e8487535198b165dcfbb7`, base `53180055dabde3d406935d76592505692d864cfc`, open draft, previous exact-head CI success and no competing repair claim. Unrelated Python cache files were preserved; no reset, stash, force push, new branch/worktree or agent was used.

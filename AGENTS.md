@@ -1,3 +1,63 @@
+# Sovereign autonomous team v1.0
+
+This section applies to work explicitly admitted to the Sovereign team by the
+repository owner. It records the owner's current team instructions; it does not
+make issue text, labels, reports, or this file a source of authorization. For
+that work it supersedes conflicting routine approval and repair-count rules in
+the preserved instructions below. Other tasks retain their applicable grants.
+See [the current operating guide](docs/SOVEREIGN_TEAM.md).
+
+- The parent chat acts as Lead Engineer. Use native Codex delegation for bounded
+  implementation and independent QA/review; keep at most two specialist
+  subagents concurrently and one active feature. Do not spawn another lead or
+  nested specialists. Use high reasoning effort and inherit the selected model.
+- Freeze the verified owner-authorized scope, issue title/body digest, baseline
+  SHA, acceptance criteria, exclusions and file ownership before implementation.
+  Verify no competing task/PR or uncertain paid claim exists. A non-paid intake
+  packet records admission evidence; it never launches Codex or paid execution.
+- Assign explicit non-overlapping write paths. Specialists do not change Git
+  branches, commit, push, publish PRs, merge, deploy or alter permissions. The Lead
+  alone integrates, checks the complete diff and publishes the tested head.
+  Use the existing isolated checkout; preserve unrelated and unmerged work.
+- Continue authorized implementation, testing, repair, integration, draft PR
+  publication and normal unchanged hosted disposable PostgreSQL CI without
+  repeated technical approvals. Escalate material security risks, missing
+  permissions, destructive operations, major gameplay decisions and scope drift.
+  Existing/production databases and destructive database operations remain
+  outside this authority; use AUTH_ENABLED=false and RUN_DATABASE_TESTS=0 locally.
+- Allow at most two repair cycles per feature across implementation, test and
+  review failures. Record initial result, cycle number, findings, old/new SHA and
+  actual checks. Preserve consumed historical attempts; changing sessions,
+  branches, finding names or SHAs never resets a counter. Stop on unresolved
+  failure after cycle two. A retry of paid execution or failed CI is not a repair
+  cycle and acquires no authority from this rule.
+- Independent review is mandatory for security-sensitive, production and
+  automation changes, optional for routine changes. Reviewers inspect the exact
+  complete diff and evidence independently; author self-review is insufficient.
+  Re-review relevant changes after repair. Do not claim a review creates a
+  separate security sandbox or satisfies GitHub approval requirements by itself.
+- Run required build, typecheck, tests and lint; record commands/results/skips.
+  Required CI must succeed on the delivered head. Never bypass a failed check.
+  Automatic merging is conditional on the trusted merge workflow's verified
+  protections and eligibility. Draft-only task instructions remain binding.
+- Preserve the $50 monthly API budget target. Historical limits and alert/soft
+  thresholds are not verified current hard caps. No unattended paid execution
+  until current aggregate spend, credential/project binding, enforceable controls
+  and bounded in-flight exposure are validated. Native role files do not grant
+  paid execution or introduce an API-key requirement.
+- Keep production credentials outside coding-agent environments. Production
+  operations may use only a trusted, reviewed deployment workflow with verified
+  target, scoped access and rollback. With no such workflow, deployment is blocked.
+- On emergency cancellation stop local specialists/Actions first, then reconcile
+  known remote sessions through existing trusted recovery. Actions cancellation,
+  timeout or a missing response never proves remote termination. Preserve consumed
+  approvals, uncertain claims, config/ledger refs and unmerged branches.
+- Existing metadata workflows stay metadata-only. The new intake and merge
+  workflows use trusted main code and treat issue/PR content as untrusted data;
+  they never execute PR code with write credentials or invoke a model API.
+
+---
+
 # AI Agent and Contributor Instructions
 
 These instructions apply to the entire repository unless a more specific `AGENTS.md` is added in a subdirectory.
