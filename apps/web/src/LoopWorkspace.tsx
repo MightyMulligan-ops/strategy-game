@@ -50,15 +50,15 @@ function LoopReader({matchId,onSessionError,map,playerName,expectedSchemaVersion
   const lastCompleted=view?view.turn.turnNumber-(view.turn.status==='resolved'?0:1):0
   try{if(!Number.isSafeInteger(n)||n<1||n>lastCompleted)throw Error('Invalid history turn');const r=await fetch(`${base}/turns/${n}/aftermath`,{method:'GET',credentials:'same-origin',cache:'no-store',signal:c.signal});await checked(r,c.signal);const h=LoopHistorySchema.parse(await r.json());if(h.matchId!==matchId||h.turnNumber!==n||h.schemaVersion!==view?.schemaVersion)throw Error('Wrong history');if(!c.signal.aborted)setHistory(h)}catch{if(!c.signal.aborted)setHistoryError('Own history could not be verified. Choose one completed turn and try again.')}
  }
+ const cityName=(id:string)=>view?.schemaVersion===3?view.cities.find(c=>c.cityId===id)?.name??id:id
  const historyPanel=<>  {historyError&&<p role="alert">{historyError}</p>}
-  {history&&<section aria-label={`Your Turn ${history.turnNumber} aftermath`}><h3>Own Turn {history.turnNumber} history</h3><CombatAftermath view={history.aftermath} turnNumber={history.turnNumber} geographic={history.schemaVersion!==1} city={history.schemaVersion===3}/>
+  {history&&<section aria-label={`Your Turn ${history.turnNumber} aftermath`}><h3>Own Turn {history.turnNumber} history</h3><CombatAftermath view={history.aftermath} turnNumber={history.turnNumber} geographic={history.schemaVersion!==1} city={history.schemaVersion===3} matchComplete={view?.turn.status==='resolved'}/>
     {history.schemaVersion===3&&<ul aria-label="Your economy report">{history.economy.map((entry,i)=><li key={i}>{entry.kind==='income'
       ?`${cityName(entry.cityId)} paid ${entry.amount} credits of income.`
       :entry.kind==='completed'
         ?`${entry.order.quantity} ${entry.order.unitType==='INFANTRY'?'Infantry':'Lieutenant'} arrived at ${cityName(entry.order.cityId)}${view?.turn.status==='resolved'&&history.turnNumber===view.turn.turnNumber?' in final settlement':` for Turn ${entry.order.arrivalTurn}`}.`
         :`Recruitment at ${cityName(entry.order.cityId)} canceled ${entry.reason==='capture'?'after capture':'by you'}. Refunded ${entry.refund} credits.`}</li>)}</ul>}</section>}
 </>
- const cityName=(id:string)=>view?.schemaVersion===3?view.cities.find(c=>c.cityId===id)?.name??id:id
  const geographic=expectedSchemaVersion!==undefined&&expectedSchemaVersion!==1||view!==null&&view.schemaVersion!==1
  return <section ref={panel} tabIndex={-1} className={"panel loop-workspace"+(geographic?" command-shell":"")} aria-labelledby={title} aria-busy={busy}>
   {geographic?<details className="command-sync"><summary>Connection</summary><h2 id={title}>Combat planning</h2><p>Updates automatically while this tab is visible.</p><button onClick={()=>void refresh()}>Refresh current turn</button></details>:<><div className="section-heading"><h2 id={title}>Combat planning</h2><button onClick={()=>void refresh()}>Refresh current turn</button></div><p className="small muted">Updates automatically while this tab is visible.</p></>}

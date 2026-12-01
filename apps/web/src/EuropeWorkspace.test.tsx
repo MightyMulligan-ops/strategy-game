@@ -60,10 +60,24 @@ it.each(['own','opponent'])('updates the %s browser with a reset streak and a te
   expect(host.textContent).not.toContain('Mark Ready');
   expect(host.textContent).not.toContain('Orders (');
   await click('Reports');
+  const winnerEconomy=[
+   {kind:'completed',order:{recruitmentId:'37d5bdee-08c1-4af6-b120-17a05ca161ff',cityId:'andorra-la-vella',
+    unitType:'INFANTRY',quantity:1,paid:100,arrivalTurn:7}},
+   {kind:'income',cityId:'madrid',amount:400}
+  ];
   fetcher.mockResolvedValue(json({schemaVersion:3,profile:CITY_PROFILE,kind:'loop_aftermath',matchId:'match',turnNumber:6,
-   aftermath:{schemaVersion:2,matchId:'match',state:'RESOLVED',formations:[],battles:[]},economy:[]}));
+   aftermath:{schemaVersion:2,matchId:'match',state:'RESOLVED',formations:[],battles:[]},
+   economy:viewerPlayerId==='opponent'?winnerEconomy:[]}));
   await click('Read own aftermath');
   expect(host.textContent).toContain('Own Turn 6 history');
+  expect(host.textContent).toContain('The final map remains available.');
+  expect(host.textContent).not.toContain('Fresh planning is shown');
+  if(viewerPlayerId==='opponent'){
+   expect(host.textContent).toContain('1 Infantry arrived at Andorra la Vella in final settlement.');
+   expect(host.textContent).toContain('Madrid paid 400 credits of income.');
+  }else{
+   expect(host.textContent).not.toContain('400 credits of income');
+  }
   expect(fetcher.mock.calls.some(([path])=>path==='/api/matches/match/loop/turns/6/aftermath')).toBe(true);
   expect(fetcher.mock.calls.some(([,options])=>options.method==='POST')).toBe(false);
  }finally{vi.useRealTimers()}
