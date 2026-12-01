@@ -157,7 +157,8 @@ test('workflow boundaries retain pinned real validation and no provider/publicat
   expect(validate).toContain('scripts/codex-pilot-validator.ts');expect(validate).toContain('set -euo pipefail');expect(publish).toContain('needs.validate.outputs.validation_sha256');
   expect(validate.indexOf('scripts/codex-proposal-replay.py')).toBeLessThan(validate.indexOf('pnpm install --frozen-lockfile'));
   expect(read('sovereign-overnight-queue.yml')).toContain("vars.SOVEREIGN_OVERNIGHT_ENABLED == 'true'");
-  expect(read('sovereign-hosted-pilot.yml').indexOf('run: exit 1 # Retired')).toBeLessThan(read('sovereign-hosted-pilot.yml').indexOf('uses: actions/checkout'));
+  expect(read('sovereign-hosted-pilot.yml')).toContain('run: exit 1 # Retired');
+  expect(read('sovereign-hosted-pilot.yml')).not.toMatch(/uses:|secrets\.|OPENAI_API_KEY|contents: write/);
   expect(read('automation-015-codex-smoke.yml')).not.toMatch(/OPENAI_API_KEY|codex-action/);
 });
 test('owner reconciliation requires authentic deletion job receipt and preserves consumed approvals',async()=>{
