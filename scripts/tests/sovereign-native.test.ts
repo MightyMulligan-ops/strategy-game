@@ -10,7 +10,7 @@ function fixture() {
     SOVEREIGN_ISSUE: '95', SOVEREIGN_BASE_SHA: base, SOVEREIGN_ISSUE_SHA256: issueDigest('Feature', 'bounded scope'),
     SOVEREIGN_PR: '200', SOVEREIGN_HEAD_SHA: head, SOVEREIGN_MERGE_MODE: 'verify',
     SOVEREIGN_ROUTINE_CHANGE: 'true',
-    SOVEREIGN_AUTO_MERGE_ENABLED: 'true', SOVEREIGN_STOP_RUN_ID: '100'};
+    SOVEREIGN_STOP_RUN_ID: '100'};
   const rules = [
     {type: 'required_status_checks', parameters: {strict_required_status_checks_policy: true, do_not_enforce_on_create: false,
       required_status_checks: ['Application checks', 'PostgreSQL integration tests'].map(context => ({context, integration_id: 15368}))}},
@@ -18,6 +18,7 @@ function fixture() {
     {type: 'non_fast_forward'}, {type: 'deletion'}
   ];
   const data: Record<string, unknown> = {
+    '': {full_name: REPO, default_branch: 'main', owner: {login: 'MightyMulligan-ops', id: ownerId}, allow_auto_merge: true},
     '/collaborators/MightyMulligan-ops/permission': {permission: 'admin', user: {login: 'MightyMulligan-ops', id: ownerId}},
     '/git/ref/heads/main': {ref: 'refs/heads/main', object: {sha: base}},
     '/issues/95': {number: 95, state: 'open', title: 'Feature', body: 'bounded scope'},
@@ -76,11 +77,11 @@ test.each(['disabled', 'unclassified', 'strict', 'required-pr', 'bypass', 'fork'
     const f = fixture(); f.env.SOVEREIGN_MERGE_MODE = 'merge';
     const pr = f.data['/pulls/200'] as Record<string, unknown>;
     const checks = f.data[`/commits/${head}/check-runs?filter=latest&per_page=100&page=1`] as {check_runs: Record<string, unknown>[]};
-    if (kind === 'disabled') delete f.env.SOVEREIGN_AUTO_MERGE_ENABLED;
+    if (kind === 'disabled') (f.data[''] as Record<string, unknown>).allow_auto_merge = false;
     if (kind === 'unclassified') delete f.env.SOVEREIGN_ROUTINE_CHANGE;
     if (kind === 'strict') f.rules[0]!.parameters!.strict_required_status_checks_policy = false;
     if (kind === 'required-pr') f.rules.splice(1, 1);
-    if (kind === 'bypass') f.data['/rulesets/1'] = {bypass_actors: [{actor_id: 1}]};
+    if (kind === 'bypass') f.data['/rulesets/1'] = {...f.data['/rulesets/1'] as object, bypass_actors: [{actor_id: 1}]};
     if (kind === 'fork') pr.head = {ref: 'sovereign/issue-95', sha: head, repo: {full_name: 'evil/fork'}};
     if (kind === 'draft') pr.draft = true;
     if (kind === 'head') pr.head = {ref: 'sovereign/issue-95', sha: base, repo: {full_name: REPO}};
@@ -93,6 +94,58 @@ test.each(['disabled', 'unclassified', 'strict', 'required-pr', 'bypass', 'fork'
     if (kind === 'changes-requested') f.data['/pulls/200/reviews?per_page=100&page=1'] = [{state: 'APPROVED', commit_id: head, user: {id: 2, type: 'User'}}, {state: 'CHANGES_REQUESTED', commit_id: head, user: {id: 3, type: 'User'}}];
     await expect(merge(f.api, f.env)).rejects.toThrow(); expect(mutations(f)).toEqual([]);
   });
+test.each(['verify', 'merge'])(
+  '%s requires the live repository switch and verified repository/owner identity before writes', async mode => {
+    for (const change of [
+      {allow_auto_merge: false}, {allow_auto_merge: undefined}, {allow_auto_merge: 'true'},
+      {full_name: 'evil/fork'}, {default_branch: 'other'},
+      {owner: {login: 'other', id: ownerId}}, {owner: {login: 'MightyMulligan-ops', id: 1}}, {owner: null}
+    ]) {
+      const f = fixture(); f.env.SOVEREIGN_MERGE_MODE = mode;
+      f.data[''] = {...f.data[''] as object, ...change};
+      await expect(merge(f.api, f.env)).rejects.toThrow();
+      expect(mutations(f)).toEqual([]);
+      expect(f.calls.some(call => call.path === '/pulls/200')).toBe(false);
+    }
+  });
+test.each(['verify', 'merge'])(
+  '%s retains fail-closed ruleset verification with specific non-sensitive diagnostics', async mode => {
+    for (const [change, code] of [
+      [{id: 2}, 'ruleset-identity-mismatch'],
+      [{id: '1'}, 'ruleset-identity-mismatch'],
+      [{enforcement: 'disabled'}, 'ruleset-not-active'],
+      [{enforcement: undefined}, 'ruleset-not-active'],
+      [{bypass_actors: undefined}, 'ruleset-bypass-metadata-missing'],
+      [{bypass_actors: null}, 'ruleset-bypass-metadata-missing'],
+      [{bypass_actors: {}}, 'ruleset-bypass-metadata-missing'],
+      [{bypass_actors: [{actor_id: 1}]}, 'ruleset-bypass-present']
+    ] as const) {
+      const f = fixture(); f.env.SOVEREIGN_MERGE_MODE = mode;
+      f.data['/rulesets/1'] = {...f.data['/rulesets/1'] as object, ...change};
+      await expect(merge(f.api, f.env)).rejects.toThrow(code);
+      expect(mutations(f)).toEqual([]);
+      expect(f.calls.at(-1)).toMatchObject({method: 'GET', path: '/rulesets/1'});
+    }
+  });
+test('the owner can disable the repository switch during inspection and prevent the final write', async () => {
+  const f = fixture(); f.env.SOVEREIGN_MERGE_MODE = 'merge'; let reads = 0;
+  const shuttingDown: NativeApi = {async request(method, path, body) {
+    const reply = await f.api.request(method, path, body);
+    if (path === '' && ++reads === 2) return {status: 200, data: {...reply.data as object, allow_auto_merge: false}};
+    return reply;
+  }};
+  await expect(merge(shuttingDown, f.env)).rejects.toThrow('repository-merge-disabled');
+  expect(reads).toBe(2); expect(mutations(f)).toEqual([]);
+  expect(f.calls.at(-1)).toMatchObject({method: 'GET', path: ''});
+});
+test('successful merge refreshes the live repository switch immediately before exact-head PUT', async () => {
+  const f = fixture(); f.env.SOVEREIGN_MERGE_MODE = 'merge';
+  await merge(f.api, f.env);
+  expect(f.calls.filter(call => call.path === '')).toHaveLength(2);
+  expect(f.calls.slice(-2).map(({method, path}) => ({method, path}))).toEqual([
+    {method: 'GET', path: ''}, {method: 'PUT', path: '/pulls/200/merge'}
+  ]);
+});
 test('base drift at final boundary prevents merge; GitHub rejects concurrent head change without retries', async () => {
   const f = fixture(); f.env.SOVEREIGN_MERGE_MODE = 'merge'; let reads = 0;
   const drifting: NativeApi = {async request(method, path, body) {
@@ -126,6 +179,17 @@ test('HTTP adapter is fixed-origin, refuses redirects and never retries or expos
   expect(transport.mock.calls[0]![0]).toBe(`https://api.github.com/repos/${REPO}/issues/95`);
   await expect(api.request('GET', '//evil/../x')).rejects.toThrow('github-path'); expect(transport).toHaveBeenCalledTimes(1);
 });
+test('HTTP adapter accepts only the empty repository root or existing guarded relative routes', async () => {
+  const transport = vi.fn<typeof fetch>(async () => Response.json({full_name: REPO}));
+  const api = githubApi('synthetic-token', transport);
+  await expect(api.request('GET', '')).resolves.toMatchObject({status: 200, data: {full_name: REPO}});
+  expect(transport.mock.calls[0]![0]).toBe(`https://api.github.com/repos/${REPO}`);
+  expect(transport.mock.calls[0]![1]).toMatchObject({redirect: 'error'});
+  for (const path of ['relative', '?query', 'https://evil.example', '/x/../y', '/x#fragment', '/x\r', '/x\n']) {
+    await expect(api.request('GET', path)).rejects.toThrow('github-path');
+  }
+  expect(transport).toHaveBeenCalledTimes(1);
+});
 test('trusted workflows have owner/main/rerun gates, pinned actions and no paid or PR-code execution', () => {
   const read = (name: string) => readFileSync(new URL(`../../.github/workflows/${name}`, import.meta.url), 'utf8');
   for (const name of ['sovereign-native-intake.yml', 'sovereign-native-merge.yml', 'sovereign-emergency-stop.yml']) {
@@ -137,5 +201,10 @@ test('trusted workflows have owner/main/rerun gates, pinned actions and no paid 
   }
   expect(read('sovereign-native-intake.yml')).not.toMatch(/: write/);
   expect(read('sovereign-emergency-stop.yml')).not.toContain('group: sovereign-paid-coding');
-  expect(read('sovereign-native-merge.yml')).toContain("vars.SOVEREIGN_AUTO_MERGE_ENABLED == 'true'");
+  expect(read('sovereign-native-merge.yml')).not.toContain('SOVEREIGN_AUTO_MERGE_ENABLED');
+  expect(read('sovereign-native-merge.yml')).toContain('scripts/sovereign-native.ts merge');
+  const helper = readFileSync(new URL('../sovereign-native.ts', import.meta.url), 'utf8');
+  expect(helper).toContain("const repository = row(await get(api, ''));");
+  expect(helper).toContain('repository.allow_auto_merge === true');
+  expect(helper.match(/await repositoryMergeSwitch\(api\);/g)).toHaveLength(2);
 });
