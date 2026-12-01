@@ -16,9 +16,9 @@ on:
         default: false
         required: true
       mode:
-        description: 'Verify by default; merge requires the live repository auto-merge switch and all safeguards'
+        description: 'Verify by default; verify_controller uses the merge token without merging; merge requires all safeguards'
         type: choice
-        options: [verify, merge]
+        options: [verify, verify_controller, merge]
         default: verify
 permissions:
   contents: read
@@ -56,7 +56,7 @@ jobs:
         run: node --experimental-strip-types scripts/sovereign-native.ts merge
   merge:
     if: >-
-      inputs.mode == 'merge' &&
+      (inputs.mode == 'merge' || inputs.mode == 'verify_controller') &&
       github.repository == 'MightyMulligan-ops/strategy-game' && github.ref == 'refs/heads/main' &&
       github.actor == 'MightyMulligan-ops' && github.actor_id == '353505747' && github.run_attempt == '1'
     runs-on: ubuntu-24.04
@@ -75,11 +75,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
-      - name: Merge only the exact authorized and passing head
+      - name: Verify or merge only the exact authorized and passing head
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SOVEREIGN_PR: ${{ inputs.pr_number }}
           SOVEREIGN_HEAD_SHA: ${{ inputs.head_sha }}
-          SOVEREIGN_MERGE_MODE: merge
+          SOVEREIGN_MERGE_MODE: ${{ inputs.mode == 'merge' && 'merge' || 'verify' }}
           SOVEREIGN_ROUTINE_CHANGE: ${{ inputs.routine_change }}
         run: node --experimental-strip-types scripts/sovereign-native.ts merge
