@@ -1,5 +1,42 @@
 # Development status
 
+## Protected-key read-only inspection — 2026-12-01, candidate
+
+Following protected integration of115 and117 (main6fc2684), the owner explicitly
+selected reuse of the existing protected Sovereign key. Branch
+`codex/sovereign-provider-inspection` adds a separate trusted-main, owner-only,
+GET-only probe and a credential-free repository-context flag observation job.
+The existing key stays in `sovereign-controller` and only the probe step; no key
+is copied into the coding checkout, created or printed. No inference/session
+mutation or paid launch is possible in this workflow.
+
+The model, complete bounded visible-session inventory, exact recorded retained
+session and documented Admin spend-limit reads emit only sanitized proof/status
+information. Private provider bodies, financial amounts, prompts and credentials
+are excluded. Missing project identity, denied reads, partial inventory and
+unknown session state grant no authority. Paid execution, binding verification,
+termination and claim release remain false. The two legacy variables can be
+observed through native Actions context despite administration API403, without
+changing their values or interpreting missing values as false.
+
+Initial implementation passed60 focused tests. Independent review identified one
+reporting correction: use4500cents for project compliance,5000 for organization.
+Probe repair cycle**1/2** corrected that comparison and added boundary/privacy
+cases. Native flag observation and collector privacy tests bring the focused
+suite to**68 passed**; scripts TypeScript, actionlint and diff checks passed.
+Final independent security review found no required fixes. Full local build,
+typecheck and lint passed; **2,603 tests passed**, with **331 intentional database
+skips** under `AUTH_ENABLED=false RUN_DATABASE_TESTS=0`. Exact-head hosted CI
+remains mandatory before normal protected integration.
+
+The earlier activation feature remains1/2, original setup2/2 and pilot95 1/2;
+none of those counters is reset. PR116 stays draft-only. Live read-only merge
+verification on6fc2684 (run46703683300) denied repository-merge-disabled before
+reaching the draft guard, while owner API inspection still sees enabled native
+settings. A read-only check under the existing actual controller permission
+profile is planned separately; no protection evidence is waived.
+
+
 ## Sovereign final integration and guarded activation — 2026-12-01
 
 The owner explicitly authorized normal protected integration of115, native workflow

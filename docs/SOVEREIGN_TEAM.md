@@ -21,7 +21,7 @@ separate owner-authorized feature; it does not reset the original history.
 | Required protection | Active ruleset 27421176; strict up-to-date CI, both required GitHub Actions checks, no bypass actors; history/deletion protections preserved |
 | Repository auto-merge | Enabled by owner and verified by live API; the trusted routine merge path checks this native switch instead of a separate repository variable |
 | Intake | Non-paid owner-dispatch packet; positive live intake82 passed, duplicate intake95 was refused; no model launch or execution reservation |
-| Conditional merge verification | Live verify failed closed on unavailable ruleset bypass evidence before reaching the draft116 guard; protected CI and draft-only restrictions remain binding |
+| Conditional merge verification | Read-only verification failed closed on unavailable settings evidence: initial ruleset evidence, then the native repository switch; owner-level reads confirm enabled settings but do not substitute for controller proof. Draft116 remains ineligible |
 | Emergency handling | Live completed legacy-run inspection passed, retained UNKNOWN provider termination and released no claims; active cancellation is separately covered by offline fixtures |
 | Legacy paid queue | Workflow state is `disabled_manually`; both requested flag PATCH/read operations remain integration-denied403, so their values are unknown |
 | Unattended paid execution | BLOCKED pending current project/key, spend, bounded exposure and provider-session reconciliation proof |
@@ -268,6 +268,55 @@ termination/reconciliation and cross-lane duplicate exclusion, and independently
 review the concrete bridge. Unknown evidence denies launch. No new key, increased
 limit, unattended task, production target or infrastructure is authorized by a
 filled template, issue label or documentation record.
+
+## Read-only protected-key and flag inspection
+
+The owner selected reuse of the existing protected Sovereign key. No new key,
+credential write or permission expansion is implied. The **Sovereign provider
+inspection (GET only)** workflow uses the existing `sovereign-controller`
+environment on trusted main and exposes its key only to one reviewed probe step.
+It installs nothing and runs no worker or generated code. It never creates,
+resumes, cancels or deletes a session, invokes inference, changes limits, publishes
+code or releases a claim.
+
+```sh
+gh workflow run sovereign-provider-inspect.yml --ref main -f mode=inspect
+```
+
+Leave `expected_project_id` blank unless the exact target ID is independently
+known. The probe does not discover arbitrary projects or rely on undocumented
+response headers. It reads the pinned model, a bounded unfiltered inventory of
+sessions visible to the authenticated project, the exact recorded retained
+session, and the documented organization spend-limit endpoint. A project-limit
+read is made only with an explicitly supplied expected ID. There are no retries,
+redirects, or raw provider responses in logs/artifacts. Session inventory is a
+bounded snapshot, not a lock or evidence of resources being terminated.
+
+Only sanitized statuses, counts and proof booleans leave the process. Financial
+amounts, keys, notification recipients, prompts, tools, metadata and private
+account names remain out of public GitHub logs/artifacts. Compliance comparisons
+are private: the reported project ceiling is45 dollars, organization target50.
+HTTP401/403/404, malformed or partial data remain unavailable/UNKNOWN. Successful
+inspection still reports BLOCKED, with paid authority, project-key binding,
+termination verification and claim release false. Model access is not billing
+association; idle or missing sessions do not prove termination.
+
+A separate job with no environment secrets or checkout observes only the two
+named repository-context legacy activation variables through GitHub's native
+`vars` context. It reports literal true/false, otherwise
+`UNSET_OR_UNAVAILABLE`; it never changes a variable or infers false from a failed
+API call. The sanitized artifacts are `sovereign-provider-inspection-RUN_ID` and
+`sovereign-legacy-flags-RUN_ID`. This observation uses existing Actions capability
+without adding an administration credential.
+
+Current official APIs include organization/project
+[spend-limit reads](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/spend_limit/methods/retrieve),
+but they require documented Admin permissions. Do not give an Admin key to coding
+agents or widen the existing project key. Native Agents session
+[spending controls](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#set-a-session-budget)
+are best effort: accounting may lag, spending may exceed the limit, and work may
+continue if spend cannot be checked. Neither this inspector nor that capability
+establishes the aggregate bounded exposure needed for unattended paid activation.
 
 ## Validation and implementation evidence (2026-12-01)
 
