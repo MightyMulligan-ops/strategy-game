@@ -8,33 +8,45 @@ changes. That authority covers this configuration and its reviewable delivery;
 it does not turn backlog text into permission or activate paid execution.
 Historical prompts and evidence remain available under their original scope.
 
-## Current activation state
+## Current activation state — final integration
 
-| Capability | State and boundary |
+PR #115 was independently reviewed again and merged through normal protected
+GitHub procedures as `165c94c71b118ac703c8dc1b77a4763d966df30f` on 2026-12-01.
+The original setup repair history remains **2/2 consumed**. Final activation is a
+separate owner-authorized feature; it does not reset the original history.
+
+| Capability | Verified state and boundary |
 |---|---|
-| Native team roles | Project files prepared for current local Codex clients; the parent chat coordinates one feature with at most two specialists, high reasoning |
-| Owner-authorized intake | Non-paid trusted workflow freezes one open issue's exact digest and main baseline; no model launch or execution reservation |
-| Implementation and PR delivery | Existing authorized Codex chat, isolated checkout, explicit ownership, required checks and draft publication |
-| Unattended paid execution | BLOCKED pending current billing/control verification; no API execution is activated by this setup |
-| Conditional merging | Trusted verification/merge workflow fails closed until protection, approval and current-head checks are verified; activation remains gated |
-| Production deployment | BLOCKED: no trusted production deployment workflow or verified target exists |
+| Native roles | Integrated; one Lead, maximum two specialists, high reasoning, one active feature, two repair cycles |
+| Required protection | Active ruleset 27421176; strict up-to-date CI, both required GitHub Actions checks, no bypass actors; history/deletion protections preserved |
+| Repository auto-merge | Enabled by owner and verified by live API; the trusted routine merge path checks this native switch instead of a separate repository variable |
+| Intake | Non-paid owner-dispatch packet; positive live intake82 passed, duplicate intake95 was refused; no model launch or execution reservation |
+| Conditional merge verification | Live verify failed closed on unavailable ruleset bypass evidence before reaching the draft116 guard; protected CI and draft-only restrictions remain binding |
+| Emergency handling | Live completed legacy-run inspection passed, retained UNKNOWN provider termination and released no claims; active cancellation is separately covered by offline fixtures |
+| Legacy paid queue | Workflow state is `disabled_manually`; both requested flag PATCH/read operations remain integration-denied403, so their values are unknown |
+| Unattended paid execution | BLOCKED pending current project/key, spend, bounded exposure and provider-session reconciliation proof |
+| Production | Deferred; no verified deployment target/workflow, and no infrastructure provisioned |
 
-Read-only GitHub inspection on 2026-12-01 found active main ruleset 27421176,
-no bypass actors, deletion/force-push denial, required PRs and GitHub Actions
-checks named **Application checks** and **PostgreSQL integration tests**.
-Strict up-to-date checks are false, which does not satisfy the new merge gate. The required approval count is zero; routine review remains optional under the owner policy. The read-only effective-rules API is available; the legacy protection API is not needed by the gate. Legacy branch-protection and
-repository-variable APIs return 403 to the current integration; an inaccessible
-setting is unknown. Repository auto-merge was false at inspection. Do not infer
-settings from old reports or treat green tests as operational activation.
+The protected legacy configuration still contains an enabled signed manifest for
+2026-11-16 Eastern, expired and tied to stale main5318005. The inspected durable
+ledger has no active claim and zero runs; no competing Actions run was observed
+at integration preflight. This does not prove there is no unresolved provider
+session. The historical completed-but-retained session recorded in
+[SOVEREIGN_PIPELINE_REPAIR.md](SOVEREIGN_PIPELINE_REPAIR.md) needs fresh provider
+inspection. Preserve it, its artifacts and all protected refs/history.
 
-The protected queue configuration still has `enabled:true`, but its signed
-2026-11-16 local-date window ended on 2026-11-16 at 11:30 p.m. Eastern and its
-baseline `53180055dabde3d406935d76592505692d864cfc` is stale. The inspected ledger
-has no active claim and zero runs. This evidence does not certify every paid
-activation switch is off: repository variables are inaccessible. No activation
-setting was changed. The Platform limits page redirected to sign-in in this
-Cloud browser; current billing controls and credential/project binding remain
-unverified.
+Repository variable administration returns403 even though workflow dispatch is
+available. The verification job also fails closed when its GITHUB_TOKEN cannot
+see ruleset bypass metadata; owner-level inspection confirms the empty list,
+but that does not substitute for fresh evidence in the controller. GitHub
+[documents this metadata restriction](https://docs.github.com/en/rest/repos/rules).
+Do not relax the empty-list check, add an unverified credential, or claim the
+routine merge path has passed live eligibility while visibility is missing. This Cloud browser is signed out of GitHub and Platform. The owner
+reports an enforced $45 Sovereign project limit within the $50 organization
+budget target. Treat this as owner-reported evidence until current enforcement,
+key association, actual remaining allowance, competing consumers and in-flight
+exposure can be verified. No limit or credential was changed; no paid task was
+launched.
 
 ## Native configuration and roles
 
@@ -147,7 +159,7 @@ Unmerged work is in review, not shipped.
 
 **Sovereign conditional merge** has `pr_number`, exact `head_sha`, `routine_change` and `mode` inputs. The Owner/Lead must classify the complete change as routine and pure-engine; the default classification is false. Paths alone do not establish security sensitivity.
 `mode=verify` is the default read-only eligibility check. `mode=merge` additionally
-requires `SOVEREIGN_AUTO_MERGE_ENABLED=true`, current trusted-main workflow code,
+requires the live repository `allow_auto_merge` setting to be exactly true, current trusted-main workflow code,
 verified protection rules and strict successful required checks. Routine independent review is optional; unresolved change requests block merging, and GitHub enforces all configured review requirements without bypass. The effective main rulesets must have no bypass actors; inherited rule sources are conservatively unsupported. Forks, changed head, sensitive paths, missing
 checks or unresolved evidence fail closed. Do not weaken protections to make a
 candidate eligible. The routine automatic path excludes security, automation and
@@ -158,7 +170,7 @@ The final merge uses GitHub's expected-head SHA condition and normal server-side
 protection enforcement. No administrator bypass, failed-check override or
 unversioned queued merge is permitted. This is a guarded owner-dispatch operation,
 not a background merge bot. Activation must await safeguard verification; a
-workflow file or environment variable is not evidence those safeguards exist.
+workflow file alone is not evidence those safeguards exist. The repository identity, owner, default branch and native switch are verified at admission and again immediately before the exact-head merge. GitHub enforces branch protection and the expected SHA atomically. Its auto-merge switch is a twice-checked policy gate for this direct REST merge; it is not a transactional revocation lock for an already in-flight request.
 Draft-only instructions for an individual task remain binding.
 
 No production deployment workflow or target was found. Keep deployment blocked
@@ -209,20 +221,53 @@ retirement records. Legacy controller/recovery source and tests are retained unt
 all pending sessions, branches and approvals are safely reconciled or superseded.
 This prevents cleanup from discarding useful safeguards or unmerged work.
 
-Open PRs 78, 83, 84 and 114 were preserved at audit. The old cleanup PRs and this
-native setup can overlap; refresh their diff/base before later integration rather
-than merging obsolete content blindly. Older documentation may describe different
-approval, repair and activation policies; this guide and the additive Sovereign
-section of AGENTS.md state the current admitted-team policy while history remains.
+Original branches, protected refs, execution records and unmerged development work
+remain preserved. Obsolete smoke PR84 was closed as superseded by the already-inert workflow; its source branch at7090b84 is retained. The historical worker
+candidate PR78 and audit PR83 remain evidence until their useful content has been
+reconciled; unrelated gameplay PR114 is outside this activation scope.
 
-Issue 95 is the prepared small gameplay pilot: a pure encounter-eligibility
-classifier and its focused tests, with exactly the issue's two allowed files.
-Re-read current main and contracts before admitting it; it must remain a
-structural candidate classifier with no combat execution, hidden-data API,
-production effect or new gameplay decision. Freeze its current digest/base and
-claim before implementation. Keep its draft-only/no-merge restriction. Record
-actual delegation, implementation, tests, integration and PR evidence when run;
-a prepared packet alone does not demonstrate that lifecycle or paid execution.
+Issue95 was delivered in draft PR116 with exactly its two allowed files. Its
+native session lifecycle demonstrated frozen owner intake, an atomic issue branch
+claim, Development ownership, independent QA, Lead integration and draft delivery.
+Initial fixture import repair consumed **1/2** of its repair budget; 65 focused
+cases passed, followed by 2,557 application and 331 disposable PostgreSQL tests.
+Revalidate against updated main without removing its draft-only/no-merge boundary.
+
+## Native task execution connection and remaining gates
+
+An intake packet is not a coding-agent invocation. Current official
+[Codex GitHub Action](https://learn.chatgpt.com/docs/github-action) runs native
+`codex exec`; it is the supported candidate for connecting authorized intake to
+execution while retaining this project's role definitions. Reuse existing
+separate replay, isolated checks and exact-tree publisher stages; do not add a
+custom model-session orchestrator. Pin reviewed action, CLI and proxy versions,
+claim the exact issue branch before one invocation, serialize the complete
+lifecycle, and preserve consumed claims after any uncertain launch.
+
+This paid connection is not installed or activated yet: the current integration
+cannot verify the protected key's project association, current accounting, actual
+bounded aggregate cost or unresolved provider state. The action itself documents
+no hard per-run/monthly spending input. A timeout, two-worker cap or reported
+monthly threshold alone is not proof of bounded in-flight spending. The existing
+manual runner's estimator is per session and disables subagents; it is not the
+requested native team and must not be relabeled as one.
+
+Installed `codex cloud exec` can submit a task, but its exposed interface has no
+cancel, immutable-commit or spending-cap option; Cloud task inventory is currently
+unavailable. Native GitHub integration documents PR review triggers, not arbitrary
+issue-to-coding delegation. Do not claim an `@codex` feature comment launches this
+pipeline. Do not copy personal ChatGPT/Codex authentication into this public
+repository's CI, or switch billing paths to evade the project's budget gate.
+See [native authentication guidance](https://learn.chatgpt.com/docs/non-interactive-mode)
+and [GitHub integration](https://learn.chatgpt.com/docs/third-party/github).
+
+Before paid activation, verify the existing Sovereign credential through a secure
+supported flow, current monthly accounting/enforcement and model pricing/rate
+limits, reserve bounded aggregate exposure for root and all subagents, prove
+termination/reconciliation and cross-lane duplicate exclusion, and independently
+review the concrete bridge. Unknown evidence denies launch. No new key, increased
+limit, unattended task, production target or infrastructure is authorized by a
+filled template, issue label or documentation record.
 
 ## Validation and implementation evidence (2026-12-01)
 

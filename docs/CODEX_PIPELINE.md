@@ -1,3 +1,5 @@
+> Historical workflow record. For current owner-authorized team policy, activation state and operating commands, use [SOVEREIGN_TEAM.md](SOVEREIGN_TEAM.md). The preserved text below does not launch or authorize new execution.
+
 # Sovereign development pipeline v2 — Automation 011
 
 Issue #53 reduces repeated handoffs within the opt-in cloud pilot. It adds human

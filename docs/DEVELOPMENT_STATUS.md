@@ -1,5 +1,63 @@
 # Development status
 
+## Sovereign final integration and guarded activation — 2026-12-01
+
+The owner explicitly authorized normal protected integration of115, native workflow
+validation, final activation work and updated-main validation of116 while retaining
+its draft-only restriction. PR115 was independently reviewed again at exact source
+5bb84b0 and merged normally as165c94c71b118ac703c8dc1b77a4763d966df30f.
+GitHub readback confirms strict up-to-date required Application checks/PostgreSQL
+checks, native repository auto-merge enabled and an empty bypass list. Required
+CI for115 and116 was successful before integration. No protection was weakened.
+
+New final-activation scope uses branch `codex/sovereign-final-activation`, based
+on165c94c: connect the conditional merge policy to the owner's live native GitHub
+switch, retain every identity/scope/protection/CI/expected-head guard, add negative
+runtime regressions, and consolidate operating guidance. The original setup's
+**2/2** repair history remains consumed; pilot95 remains **1/2**. This distinct
+activation feature began0/2; cycle1 adds fixed fail-closed diagnostics for missing
+ruleset metadata discovered by actual live verification, without relaxing proof.
+
+Non-paid live evidence on165c94c:
+
+- Positive frozen intake82 succeeded in run46698943973 and produced an intake
+  packet artifact whose exact digest/baseline/run and non-execution state were verified through the connected GitHub artifact download after direct CLI download was denied. It reserves no execution and starts no model.
+- Duplicate intake95 was refused (`existing-feature-pr`) in46698630527.
+- Merge verify116 in46698639053 denied missing/unknown ruleset bypass evidence
+  before checking its draft status. Owner readback confirms an empty list;
+  controller-token visibility still needs verification. No merge was attempted.
+- Emergency completed-run handling in46698647142 inspected historical43880452526,
+  returned Actions completed/provider termination UNKNOWN, and released no claims.
+  This was not an active-provider cancellation test.
+
+Both legacy flag PATCH/read operations returned403. The legacy queue workflow is
+already `disabled_manually`; no active ledger claim, ledger run or competing
+Actions execution was observed at preflight. Protected configuration/history/refs
+remain intact. The expired signed legacy manifest is not current launch approval.
+The historical retained provider session needs fresh provider reconciliation;
+no claim of globally absent/terminated sessions is made.
+
+The owner reports a45 project monthly limit within the50 organization target;
+this runtime is signed out of Platform and cannot independently verify current
+spending, enforcement, key association or bounded exposure. Native Cloud inventory
+is unavailable. Native Codex Action is the supported candidate bridge, but neither
+its timeout nor the legacy per-session estimator establishes aggregate spending
+bounds. No paid bridge/task, new credential, increased limit, production operation
+or infrastructure was activated. Current policy and remaining gates are in
+[SOVEREIGN_TEAM.md](SOVEREIGN_TEAM.md); older workflow documents are historical
+records and now point there without deleting their safeguards or evidence.
+
+Final activation local validation: **2,535 application tests passed /331 intentional
+DB skips**, build/typecheck/lint/diff checks passed. Native guard focused cases:
+**44 passed**. Actionlint passed with unavailable shellcheck/pyflakes disabled.
+Independent review found no required fixes after diagnostic cycle**1/2**. Hosted
+exact-head CI remains required and belongs in the PR evidence. Old setup2/2 and
+pilot1/2 histories are preserved. Obsolete smoke PR84 was closed as superseded;
+its7090b84 branch and historical proposal remain intact, while useful PR83/78
+and unrelated114 remain open. Tracking92 now holds current activation blockers;
+82 retains the unresolved audit work and the original record verbatim.
+
+
 ## Sovereign native team v1.0 — configuration delivery (2026-12-01, unmerged)
 
 Owner-authorized team setup on `codex/sovereign-native-team`, based on main
