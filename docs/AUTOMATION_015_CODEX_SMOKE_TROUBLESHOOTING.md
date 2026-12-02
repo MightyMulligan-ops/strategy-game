@@ -1,3 +1,5 @@
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
+
 # Automation 015 Codex smoke-test troubleshooting
 
 ## Failure observed

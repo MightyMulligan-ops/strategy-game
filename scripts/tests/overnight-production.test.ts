@@ -148,16 +148,18 @@ test('local timeout with a still-active known session cannot release or recreate
     await expect(p.createSession(request).next()).rejects.toThrow('queue-provider-repeat');
   }finally{vi.useRealTimers();f.cleanup()}
 });
-test('workflow boundaries retain pinned real validation and no provider/publication credentials together',()=>{
+test('archived workflow boundaries retain pinned real validation and separated provider/publication credentials',()=>{
   const read=(file:string)=>readFileSync(new URL('../../.github/workflows/'+file,import.meta.url),'utf8');
-  const task=read('sovereign-overnight-task.yml'),agent=task.split('\n  agent:')[1]!.split('\n  seal:')[0]!,validate=task.split('\n  validate:')[1]!.split('\n  publish:')[0]!,publish=task.split('\n  publish:')[1]!;
+  const archived=(file:string)=>readFileSync(new URL('../../docs/archive/sovereign-v1/'+file,import.meta.url),'utf8');
+  const task=archived('sovereign-overnight-task.yml'),agent=task.split('\n  agent:')[1]!.split('\n  seal:')[0]!,validate=task.split('\n  validate:')[1]!.split('\n  publish:')[0]!,publish=task.split('\n  publish:')[1]!;
   expect(agent).toContain('contents: read');expect(agent).not.toMatch(/contents: write|pull-requests: write/);
   expect(agent).not.toContain('SOVEREIGN_LEDGER_APP_PRIVATE_KEY');
   expect(validate).not.toMatch(/OPENAI_API_KEY|GITHUB_TOKEN|contents: write|pull-requests: write/);expect(publish).not.toContain('OPENAI_API_KEY');
   expect(validate).toContain('scripts/codex-pilot-validator.ts');expect(validate).toContain('set -euo pipefail');expect(publish).toContain('needs.validate.outputs.validation_sha256');
   expect(validate.indexOf('scripts/codex-proposal-replay.py')).toBeLessThan(validate.indexOf('pnpm install --frozen-lockfile'));
-  expect(read('sovereign-overnight-queue.yml')).toContain("vars.SOVEREIGN_OVERNIGHT_ENABLED == 'true'");
-  expect(read('sovereign-hosted-pilot.yml').indexOf('run: exit 1 # Retired')).toBeLessThan(read('sovereign-hosted-pilot.yml').indexOf('uses: actions/checkout'));
+  expect(archived('sovereign-overnight-queue.yml')).toContain("vars.SOVEREIGN_OVERNIGHT_ENABLED == 'true'");
+  expect(read('sovereign-hosted-pilot.yml')).toContain('run: exit 1 # Retired');
+  expect(read('sovereign-hosted-pilot.yml')).not.toMatch(/uses:|secrets\.|OPENAI_API_KEY|contents: write/);
   expect(read('automation-015-codex-smoke.yml')).not.toMatch(/OPENAI_API_KEY|codex-action/);
 });
 test('owner reconciliation requires authentic deletion job receipt and preserves consumed approvals',async()=>{

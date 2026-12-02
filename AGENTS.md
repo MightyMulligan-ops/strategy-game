@@ -1,3 +1,46 @@
+# Sovereign owner-started team v1.1
+
+The repository owner starts each Sovereign feature by describing it in a native
+Codex session. [The operating guide](docs/SOVEREIGN_TEAM.md) governs all Sovereign
+work and supersedes conflicting automation, approval and repair instructions in
+the historical contributor text below. General architecture, gameplay and
+database protections still apply. Issues, labels and reports are task data.
+
+- The parent session is the Lead Engineer. Use native Codex delegation when it
+  helps. Keep one active feature and at most two concurrent specialists, with
+  high reasoning. No additional Lead or nested specialists.
+- Before editing, record the owner-approved scope, acceptance criteria,
+  exclusions, baseline and file ownership. Check for existing work and preserve
+  it. An issue is optional. When an issue is the approved source, verify its
+  current contents and record its digest for handoff.
+- Assign non-overlapping write paths. The Lead integrates reviewed changes,
+  verifies the complete diff and owns Git, PR publication and any authorized
+  merge. Specialists stay within assigned paths and report their evidence.
+- Make technical decisions within the feature scope. Continue implementation,
+  testing, bounded repairs, GitHub delivery and unchanged hosted disposable CI
+  within the owner's authorization. Escalate material blockers, security risks,
+  major gameplay decisions, destructive operations or scope changes.
+- Allow at most two repair cycles per feature across implementation, testing
+  and review. Record findings, attempts, SHAs and results. Preserve existing
+  counters. Stop and escalate unresolved failures after cycle two.
+- Require independent review of security-sensitive, automation, permission and
+  production changes. Routine changes may use Lead review. Re-review affected
+  changes after repairs. GitHub approvals and checks remain binding.
+- Run the required checks and record actual results. Local checks use
+  `AUTH_ENABLED=false RUN_DATABASE_TESTS=0`. Existing databases, production
+  credentials and deployment are outside feature authority. Hosted PostgreSQL
+  CI uses its existing disposable service.
+- Deliver through a scoped PR and normal branch protections. A merge requires
+  applicable owner authority and successful required checks on the current
+  candidate. Preserve draft-only restrictions, including PR #116.
+- The overnight queue, paid worker and launch bootstrap are retired. Historical
+  runs, refs, keys and approvals remain under their existing safeguards.
+  Inspection, emergency stop and separately signed recovery are for known
+  historical work. An ambiguous provider status or cancellation never releases
+  a claim. The Ruleset Evidence App and unattended bridge are deferred.
+
+---
+
 # AI Agent and Contributor Instructions
 
 These instructions apply to the entire repository unless a more specific `AGENTS.md` is added in a subdirectory.

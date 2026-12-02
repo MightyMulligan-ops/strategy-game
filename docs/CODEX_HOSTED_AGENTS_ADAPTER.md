@@ -1,3 +1,5 @@
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
+
 # Sovereign — OpenAI-hosted Agents API adapter (draft, OFFLINE ONLY)
 
 **Current pipeline repair (2026-11-16):** see [SOVEREIGN_PIPELINE_REPAIR.md](SOVEREIGN_PIPELINE_REPAIR.md) for failed-run evidence, current API review, safe diagnostics, cleanup and corrected validation ordering. Earlier sections retain historical design/authorization context. The owner-removed custom $45 gate is not an active pilot requirement and is not reintroduced. Diagnostic or CI success does not authorize a paid session.

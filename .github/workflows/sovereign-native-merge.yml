@@ -1,0 +1,85 @@
+name: Sovereign conditional merge
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Owner-approved Sovereign feature PR'
+        type: string
+        required: true
+      head_sha:
+        description: 'Exact owner-authorized PR head'
+        type: string
+        required: true
+      routine_change:
+        description: 'Owner/Lead classification: routine pure-engine change; no security, automation or production behavior'
+        type: boolean
+        default: false
+        required: true
+      mode:
+        description: 'Verify by default; verify_controller uses the merge token without merging; merge requires all safeguards'
+        type: choice
+        options: [verify, verify_controller, merge]
+        default: verify
+permissions:
+  contents: read
+concurrency:
+  group: sovereign-native-merge
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: >-
+      inputs.mode == 'verify' && github.repository == 'MightyMulligan-ops/strategy-game' &&
+      github.ref == 'refs/heads/main' && github.actor == 'MightyMulligan-ops' &&
+      github.actor_id == '353505747' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      checks: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Verify current protection and exact authorized head
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SOVEREIGN_PR: ${{ inputs.pr_number }}
+          SOVEREIGN_HEAD_SHA: ${{ inputs.head_sha }}
+          SOVEREIGN_MERGE_MODE: verify
+          SOVEREIGN_ROUTINE_CHANGE: ${{ inputs.routine_change }}
+        run: node --experimental-strip-types scripts/sovereign-native.ts merge
+  merge:
+    if: >-
+      (inputs.mode == 'merge' || inputs.mode == 'verify_controller') &&
+      github.repository == 'MightyMulligan-ops/strategy-game' && github.ref == 'refs/heads/main' &&
+      github.actor == 'MightyMulligan-ops' && github.actor_id == '353505747' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+      checks: read
+      statuses: read
+    steps:
+      # Always trusted main at the dispatch commit. Never check out or execute PR code.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Verify or merge only the exact authorized and passing head
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SOVEREIGN_PR: ${{ inputs.pr_number }}
+          SOVEREIGN_HEAD_SHA: ${{ inputs.head_sha }}
+          SOVEREIGN_MERGE_MODE: ${{ inputs.mode == 'merge' && 'merge' || 'verify' }}
+          SOVEREIGN_ROUTINE_CHANGE: ${{ inputs.routine_change }}
+        run: node --experimental-strip-types scripts/sovereign-native.ts merge

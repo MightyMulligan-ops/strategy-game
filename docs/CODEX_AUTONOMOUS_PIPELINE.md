@@ -1,3 +1,5 @@
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
+
 # Sovereign autonomous Codex pipeline — control-plane candidate
 
 **DRAFT / IN REVIEW / LIVE LAUNCH BLOCKED.** Issue #79 covers infrastructure; Issue #76 is the intended first gameplay pilot. The current owner request authorizes implementation, tests, commits, draft PRs and a paid pilot only when security and the $45 cutoff are satisfied. Merge, deployment, production/existing databases and security bypass remain prohibited. PR #78 stays disabled.

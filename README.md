@@ -4,7 +4,7 @@ A browser-based, multiplayer 2D grand strategy game inspired by the broad gamepl
 
 ## Project status
 
-**Combat planning and aftermath.** Combat 1B is merged through PR #104, with historical cohorts preserved. Issue #105 implements a separate creation-pinned repeating runtime: survivor/position/capture carryover, fresh empty planning and Ready reset, complete combat and atomic next-turn opening. Its actual checks/publication/merge state is recorded in [DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md); contracts and limits are in [REPEATING_COMBAT.md](docs/REPEATING_COMBAT.md). The initial map remains an archive; current own positions/ownership and bounded own history are separate views. Human gameplay/balance playtesting, broader map/scenario expansion, economy/recruitment/supply, victory rules and deployment remain separate.
+**Combat planning and aftermath.** Combat 1B is merged through PR #104, with historical cohorts preserved. Issue #105 implements a separate creation-pinned repeating runtime: survivor/position/capture carryover, fresh empty planning and Ready reset, complete combat and atomic next-turn opening. Its actual checks/publication/merge state is recorded in [DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md); contracts and limits are in [REPEATING_COMBAT.md](docs/REPEATING_COMBAT.md). The initial map remains an archive; current own positions/ownership and bounded own history are separate views. Broader map expansion, Military Supplies, balance and deployment remain separate.
 
 Issue #107 integrates a separate creation-pinned, land-only **two-player Europe
 playtest**: approved satellite camera/borders/138 display cities, real own
@@ -15,6 +15,11 @@ unavailable for land gameplay. [EUROPE_PLAYTEST.md](docs/EUROPE_PLAYTEST.md) rec
 contracts, source provenance, isolated human-test setup, actual checks and limits.
 Publication/merge evidence remains in DEVELOPMENT_STATUS.md and the PR; tests do
 not establish an actual human match, deployment or capacity certification.
+
+City recruitment and garrison turns shipped in PR #113. Capital-hold victory is
+in draft PR #114 and is the recommended next owner-started review. The
+[Sovereign v1.1 guide](docs/SOVEREIGN_TEAM.md) describes the development process
+and gameplay sequence.
 
 ## Product direction
 
@@ -43,6 +48,8 @@ Use a **server-authoritative modular monolith** initially. Do not introduce micr
 
 ## Repository guide
 
+- `docs/SOVEREIGN_TEAM.md` — authoritative owner-started team guide, repair policy, protected GitHub delivery and gameplay sequence.
+
 - `docs/GAME_DESIGN.md` — gameplay rules and current design decisions.
 - `docs/TECHNICAL_ARCHITECTURE.md` — system boundaries, stack, data flow, and module contracts.
 - `docs/DEVELOPMENT_ROADMAP.md` — milestones and vertical-slice priorities.
@@ -55,12 +62,8 @@ Use a **server-authoritative modular monolith** initially. Do not introduce micr
 - `docs/INITIAL_WORLD.md` — 005B.2 JSONB storage, atomic start, participant-only projection/API, first SVG map, migration safeguards and acceptance tests.
 - `docs/LOBBY_API.md` — authenticated lobby endpoints, readiness/start rules, CSRF/origin safeguards and isolated test prerequisites.
 - `docs/LOBBY_UI.md` — Sovereign account/lobby screens, same-origin API integration, verified asset inventory, accessibility, tests and live-database limitations.
-- `docs/CODEX_WORKFLOW.md` — human-started Windows VS Code issue-to-draft-PR workflow and metadata labels.
-- `.github/CODEX_CLOUD_PROMPT.md` — opt-in, explicitly owner-started Automation 010 cloud pilot; database-free task checks, five bounded implementation correction passes and a separate hosted disposable-CI approval gate. The local VS Code workflow and two-attempt owner-controlled post-review repair policy remain unchanged.
-- `docs/CODEX_PIPELINE.md` — Automation 011 short cloud launch, issue-specific B/C+D+P owner approval bundle and standard completion handoff; advisory records, default-deny protected operations and separate ready/merge/deployment decisions.
-- `docs/PR_REVIEW.md` — Automation 012 read-only acceptance evidence in the existing Actions summary/artifact: current source/head/base/run provenance, bounded advisory JSON, test skips, migration/cleanup evidence and owner review requirements; no automatic acceptance or merge.
-- Automation 013 adds read-only triage reason codes and one exact-head owner-copyable review prompt to those same artifacts; hints never launch Codex or grant repair/merge authority. See `docs/PR_REVIEW.md` for evidence invalidation and live-validation status.
-- `docs/AUTOMATION_014.md` — Automations014/015 Stage1 owner-gated unified evidence, independent-review intake, bounded proposals and consolidated advisory handoff; no agent execution, durable history service or standing delegation.
+- `docs/PR_REVIEW.md` — GitHub review and CI evidence, including exact source and check provenance.
+- `docs/SOVEREIGN_TEAM_V1_HISTORY.md` — preserved v1.0 automation evidence and historical workflow references.
 - `docs/DEVELOPMENT_STATUS.md` — evidence-based progress handoff and update policy.
 - `AGENTS.md` — instructions for AI coding agents and contributors.
 - `packages/shared-types/` — strict, versioned runtime schemas and transport types.

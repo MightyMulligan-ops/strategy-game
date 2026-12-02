@@ -1,3 +1,5 @@
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
+
 # Approved issue to draft PR: local workflow and cloud pilot
 
 This repository uses the existing **local VS Code Codex extension**, started by a person and signed in with ChatGPT. OpenAI documents ChatGPT sign-in as subscription access and API-key sign-in as a separate usage-based path. Use **Sign in with ChatGPT**; this workflow requires no `OPENAI_API_KEY`, separate API billing, cloud task, or unattended Codex runner. Availability and usage limits still depend on the account/workspace. See [official authentication documentation](https://learn.chatgpt.com/docs/auth) and the [IDE extension guide](https://learn.chatgpt.com/docs/codex/ide).

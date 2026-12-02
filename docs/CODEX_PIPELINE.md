@@ -1,3 +1,5 @@
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
+
 # Sovereign development pipeline v2 — Automation 011
 
 Issue #53 reduces repeated handoffs within the opt-in cloud pilot. It adds human

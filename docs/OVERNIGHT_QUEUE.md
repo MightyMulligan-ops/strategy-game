@@ -1,3 +1,5 @@
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
+
 > Manual start / GPT-6.2 Astra runner update: see [MANUAL_PAID_RUNNER.md](MANUAL_PAID_RUNNER.md). The separately signed manual mode supersedes the fixed nightly start and short coding caps only for new manual approvals. Historical evidence and legacy manifests below remain intact.
 
 # Overnight queue — production integration, paid activation OFF
