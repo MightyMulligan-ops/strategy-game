@@ -1,3 +1,5 @@
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
+
 # Sovereign cloud controller — offline preflight (2026-11-15)
 
 **Current disposition: safe to review as a DRAFT; NOT A PAID RUNNER.** Sovereign is intended to run without either Windows PC. The OpenAI API key was configured by the owner in GitHub environment `sovereign-controller`; its deployment branch rule is `main` only. That is user-supplied configuration evidence, **not** a credential test or security certification. No tool in this integration reads, displays or copies that secret.

@@ -144,8 +144,8 @@ test.each(['unavailable', 'corrupt', 'nonempty-shape'])('mandatory persisted rea
   expect(f.created()).toBe(1); expect(f.app).toHaveBeenCalledTimes(1);
 });
 
-test('bootstrap workflow has only manual intake, read-only generic permissions and no paid secret or provider action', () => {
-  const yaml = readFileSync(new URL('../../.github/workflows/sovereign-ledger-bootstrap.yml', import.meta.url), 'utf8');
+test('archived bootstrap workflow records manual intake, read-only generic permissions and no paid secret or provider action', () => {
+  const yaml = readFileSync(new URL('../../docs/archive/sovereign-v1/sovereign-ledger-bootstrap.yml', import.meta.url), 'utf8');
   expect(yaml).toContain('workflow_dispatch:'); expect(yaml).not.toMatch(/schedule:|pull_request:|workflow_call:|contents: write|OPENAI_API_KEY|codex-action/);
   expect(yaml).toContain("github.run_attempt == '1'"); expect(yaml).toContain("github.actor_id == '353505747'");
   expect(yaml).toContain('environment: sovereign-queue-control'); expect(yaml).toContain('persist-credentials: false');

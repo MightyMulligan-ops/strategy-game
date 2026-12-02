@@ -1,3 +1,5 @@
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
+
 # Sovereign hosted pipeline repair — 2026-11-16
 
 ## False-success validator repair (current candidate)
