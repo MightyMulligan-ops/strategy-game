@@ -1,5 +1,27 @@
 # Development status
 
+## Sovereign v1.1 — owner-started development and overnight retirement
+
+The owner retired overnight paid execution and returned the team to feature work
+started in a native Codex session. [The operating guide](SOVEREIGN_TEAM.md) governs
+current work. The queue, worker and bootstrap definitions are preserved as
+inactive YAML for audit. Their original workflow paths now refuse launch. The
+existing inspection, emergency stop and signed recovery controls remain available
+for known historical work. Both legacy flags must remain false.
+
+[Issue #92](https://github.com/MightyMulligan-ops/strategy-game/issues/92) and the
+[v1.0 operating record](SOVEREIGN_TEAM_V1_HISTORY.md) preserve findings about key
+binding, spending, rollover, streaming, cancellation and claim release. Those
+findings are historical risk evidence. Ruleset Evidence App provisioning and
+the unattended API bridge are outside the v1.1 plan. The guarded merge controller
+still fails closed without bypass metadata. Authorized delivery uses normal
+protected GitHub procedures.
+
+The next owner-started gameplay recommendation is current-main revalidation
+and review of the existing capital-hold draft PR #114. PR #116 remains an
+independent draft-only classifier. Prior feature repair counts and all historical
+records below retain their meaning.
+
 ## Controller verification — activation repair 2/2, candidate
 
 Protected PR118 merged as `1a8df0ff2d7d22f18f6baf4125f02ca3022e1fc0` after

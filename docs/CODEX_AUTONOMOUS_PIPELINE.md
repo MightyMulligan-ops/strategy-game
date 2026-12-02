@@ -1,4 +1,4 @@
-> Historical workflow record. For current owner-authorized team policy, activation state and operating commands, use [SOVEREIGN_TEAM.md](SOVEREIGN_TEAM.md). The preserved text below does not launch or authorize new execution.
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
 
 # Sovereign autonomous Codex pipeline — control-plane candidate
 

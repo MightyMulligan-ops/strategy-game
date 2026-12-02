@@ -1,3 +1,5 @@
+> Historical workflow record. [Sovereign v1.1](SOVEREIGN_TEAM.md) governs current development. Prior launch, activation and approval instructions below are preserved for audit.
+
 # Sovereign autonomous Codex — current review handoff
 
 **Author-prepared evidence; NOT independent certification.** Review draft PR80 and disabled worker PR78. Paid pilot remains blocked. E/F (merge/deployment) remain prohibited.

@@ -1,6 +1,15 @@
 # Development Roadmap
 
-**Status:** Foundation in progress. Turn contracts and lifecycle now precede complex gameplay because simultaneous submission, hybrid closure, and durable orders are foundational dependencies.
+**Current priority:** Deliver the existing capital-hold victory slice in draft
+PR #114 when the owner starts that feature. Then accept a complete disposable
+two-player city match and address the first reproduced player blocker.
+[The Sovereign v1.1 guide](SOVEREIGN_TEAM.md) records the current sequence,
+including separate legacy-world and capacity decisions.
+
+The overnight execution initiative is retired. The active development workflow
+is owner-started native Codex. Historical automation milestones and gameplay
+goals below preserve their original scope and status. See
+[Development status](DEVELOPMENT_STATUS.md) for merge and unresolved evidence.
 
 ## Guiding approach
 
