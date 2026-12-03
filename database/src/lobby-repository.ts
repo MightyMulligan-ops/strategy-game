@@ -1,4 +1,4 @@
-import { CITY_BALANCE_V1, DEFAULT_STARTING_CREDITS } from "@strategy-game/shared-types";
+import { CapitalHoldRulesSchema, CITY_BALANCE_V1, DEFAULT_STARTING_CREDITS } from "@strategy-game/shared-types";
 import { CityRuntimeSchema } from "@strategy-game/shared-types/server";
 import {generateWorld} from '@strategy-game/game-engine';
 import {planLoop} from '@strategy-game/game-engine/server';
@@ -65,11 +65,13 @@ function summary(row: LobbyRow): LobbySummary {
   const config = row.configuration;
   const host = row.participants.find((member) => member.identityId === row.hostIdentityId);
   if (!config || !host || config.playerCapacity === null) throw new LobbyError("INVALID_STORAGE");
+  const city = config.simulationVersion==="iberian-cities-v1"?CityRuntimeSchema.parse(config.pinnedRuleset):null;
   const result = LobbySummarySchema.safeParse({
     schemaVersion: 1, lobbyId: row.id, status: row.status,
     settings: { name: config.name, playerCapacity: config.playerCapacity,
       turnDurationMs: safeNumber(config.turnDurationMs), visibility: "PUBLIC",
-      ...(config.simulationVersion==="iberian-cities-v1"?{startingCredits:CityRuntimeSchema.parse(config.pinnedRuleset).balance.startingCredits}:{}) },
+      ...(city?{startingCredits:city.balance.startingCredits}:{}),
+      ...(city?.victoryRules?{capitalHoldTurns:city.victoryRules.holdTurns}:{}) },
     host: { playerId: host.playerId, username: host.identity.username, ready: host.lobbyReady },
     participantCount: row.participants.length,
     readyCount: row.participants.filter((participant) => participant.lobbyReady).length,
@@ -126,14 +128,19 @@ export class LobbyRepository {
     const settings = parsed.data;
     const simulation=(this.creationRuntime as {simulationVersion?:string})?.simulationVersion;
     const city=simulation==="iberian-cities-v1";
-    if((city||simulation==="europe-playtest-v1")&&settings.playerCapacity!==2||!city&&settings.startingCredits!==undefined)throw new LobbyError('INVALID_INPUT');
+    const victoryRules=city?(this.creationRuntime as {victoryRules?: unknown}).victoryRules:undefined;
+    if((city||simulation==="europe-playtest-v1")&&settings.playerCapacity!==2||!city&&settings.startingCredits!==undefined||
+      !victoryRules&&settings.capitalHoldTurns!==undefined)throw new LobbyError('INVALID_INPUT');
     // Trusted creation-time selection only; request fields never select a runtime.
     const oldProfile = InitialWorldRuntimeProfileSchema.safeParse(this.creationRuntime);
     const armyProfile = InitialArmiesRuntimeProfileSchema.safeParse(this.creationRuntime);
     const movementProfile = MovementDraftRuntimeProfileSchema.safeParse(this.creationRuntime);
     const closureProfile = TurnClosureRuntimeProfileSchema.safeParse(this.creationRuntime);
     const runtime = city ? CityRuntimeSchema.parse({...(this.creationRuntime as object),
-      balance:{...CITY_BALANCE_V1,startingCredits:settings.startingCredits??DEFAULT_STARTING_CREDITS}}) : oldProfile.success ? oldProfile.data : armyProfile.success ? armyProfile.data : movementProfile.success ? movementProfile.data : closureProfile.success ? closureProfile.data : CombatTurnRuntimeSchema.safeParse(this.creationRuntime).success ? CombatTurnRuntimeSchema.parse(this.creationRuntime) : RepeatingRuntimeSchema.safeParse(this.creationRuntime).success ? RepeatingRuntimeSchema.parse(this.creationRuntime) : MovementResolutionRuntimeSchema.parse(this.creationRuntime);
+      balance:{...CITY_BALANCE_V1,startingCredits:settings.startingCredits??DEFAULT_STARTING_CREDITS},
+      ...(victoryRules&&settings.capitalHoldTurns!==undefined?
+        {victoryRules:{...CapitalHoldRulesSchema.parse(victoryRules),holdTurns:settings.capitalHoldTurns}}:{})
+    }) : oldProfile.success ? oldProfile.data : armyProfile.success ? armyProfile.data : movementProfile.success ? movementProfile.data : closureProfile.success ? closureProfile.data : CombatTurnRuntimeSchema.safeParse(this.creationRuntime).success ? CombatTurnRuntimeSchema.parse(this.creationRuntime) : RepeatingRuntimeSchema.safeParse(this.creationRuntime).success ? RepeatingRuntimeSchema.parse(this.creationRuntime) : MovementResolutionRuntimeSchema.parse(this.creationRuntime);
     return this.client.$transaction(async (tx) => {
       const username = await registeredUsername(tx, identityId);
       const id = randomUUID();

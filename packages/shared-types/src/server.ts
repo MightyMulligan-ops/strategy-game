@@ -1,4 +1,4 @@
-import { CityBalanceSchema, CityIdSchema, CityPlanSchema, CityReportEntrySchema } from "./city-economy.js";
+import { CapitalHoldRulesSchema, CapitalHoldStateSchema, CityBalanceSchema, CityIdSchema, CityPlanSchema, CityReportEntrySchema, DEFAULT_CAPITAL_HOLD_TURNS } from "./city-economy.js";
 // Authoritative contracts for server code and tests only. Never broadcast these
 // records or import this entry point into the browser; use filtered DTOs instead.
 import { z } from "zod";
@@ -440,12 +440,17 @@ export const CITY_RUNTIME = Object.freeze({
   simulationVersion: CITY_RUNTIME_VERSION,
   europe: Object.freeze({ ...EUROPE_POLICY, scenarioId: "iberian-three-cities-v1" } as const)
 });
+export const CITY_CAPITAL_HOLD_RUNTIME = Object.freeze({
+  ...CITY_RUNTIME,
+  victoryRules: Object.freeze({ kind: "capital-hold-v1" as const, holdTurns: DEFAULT_CAPITAL_HOLD_TURNS })
+});
 export const CityRuntimeSchema = EuropeRuntimeSchema.unwrap().extend({
   schemaVersion: z.literal(3),
   ruleset: z.strictObject({ rulesetId: z.literal("iberian-cities"), version: z.literal("1") }).readonly(),
   simulationVersion: z.literal(CITY_RUNTIME_VERSION),
   europe: europePolicySchema.unwrap().extend({ scenarioId: z.literal(CITY_RUNTIME.europe.scenarioId) }).readonly(),
-  balance: CityBalanceSchema
+  balance: CityBalanceSchema,
+  victoryRules: CapitalHoldRulesSchema.optional()
 }).readonly();
 export const CityEconomyStateSchema = z.strictObject({
   balance: CityBalanceSchema,
@@ -468,7 +473,8 @@ export const CityLoopStateSchema = z.strictObject({
   formations: z.array(z.strictObject({ ...CombatTurnFormationSchema.unwrap().shape, position: MilliPointSchema,
     unitIds: z.array(ArmyUnitIdSchema).min(1).readonly(), garrisonCityId: CityIdSchema.nullable() }).readonly()).readonly(),
   cityOwners: z.array(CityOwnerSchema).length(3).readonly(),
-  economy: CityEconomyStateSchema
+  economy: CityEconomyStateSchema,
+  objective: CapitalHoldStateSchema.optional()
 }).refine(s => s.stateVersion === s.completedTurnNumber).readonly();
 export const CityLoopFrozenSchema = EuropeFrozenSchema.unwrap().extend({
   schemaVersion: z.literal(7), kind: z.literal("city_loop_frozen"), runtimeProfile: CityRuntimeSchema,
@@ -480,7 +486,9 @@ export const CityLoopResultSchema = EuropeResultSchema.unwrap().extend({
   economyReports: z.array(z.strictObject({ playerId: identifier, entries: z.array(CityReportEntrySchema).readonly() }).readonly()).length(2).readonly()
 }).readonly();
 export const CityLoopCommitSchema = z.strictObject({ schemaVersion: z.literal(3), kind: z.literal("city_loop_commit"),
-  result: CityLoopResultSchema, nextOpenedAtMs: nonnegativeInteger }).readonly();
+  result: CityLoopResultSchema, nextOpenedAtMs: nonnegativeInteger.nullable()
+}).refine(v => (v.nextOpenedAtMs === null) === (v.result.nextState.objective?.decisiveTurn != null),
+  "A decisive turn cannot have a successor").readonly();
 export type CityLoopFrozen = z.infer<typeof CityLoopFrozenSchema>;
 export type CityLoopState = z.infer<typeof CityLoopStateSchema>;
 export type CityEconomyState = z.infer<typeof CityEconomyStateSchema>;

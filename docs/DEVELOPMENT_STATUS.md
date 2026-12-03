@@ -1732,3 +1732,112 @@ historical frozen-input reassignment using the proposed replacement parent.
 The city guard now classifies existing artifacts by their original parent
 before the city-only lock. It still rejects cross-cohort entry and city
 reassignment. The existing historical assertion and guard are unchanged.
+
+## PR #114 — owner-started playable lifecycle revalidation, 2026-12-02
+
+The owner started this continuation under Sovereign AI Development Team v1.1:
+reuse PR #114, preserve capital-hold gameplay, revalidate against current main,
+run required checks and a disposable two-player match through final reports,
+verify restart and post-victory rejection, and identify the first player blocker.
+Implementation/testing and existing-PR publication with unchanged disposable CI
+are covered. Merge still requires applicable owner authorization. No production
+or existing database, deployment, paid execution or automation infrastructure is
+part of this task. PR #116 remains separately draft-only and untouched.
+
+The checkout was clean on preserved `work` at `f9bb9613700003f607d2eaea1590a609f4c93fa5`.
+Remote main was verified at `a7ec6c0cc2e61d705650e2780c33cfca63a8e29f` and
+PR #114 at `feba1666aa49477684c30d8f65e0472d37bd49dd` on
+`feature/capital-hold-victory`. No competing lifecycle PR was found. The Lead
+reused that branch and merged main without conflicts, producing
+`7f53a4f5d3acc8346f334e67acae67bf0f80fc3d` with those two exact parents.
+The application, engine, transport and SQL files are byte-identical to the
+previous PR head; this continuation adds integration/evidence, not new rules.
+The frozen source scope remains the existing 24 PR paths plus this append-only
+status record. Instructions, dependencies, workflows and security controls have
+no diff against main.
+
+Native team ownership: the Lead owned Git, setup, tests, playtest and evidence;
+one read-only Development Specialist reviewed frontend/transport acceptance,
+and one independent read-only QA Specialist reviewed the complete persistence,
+engine and additive SQL diff. Neither found a confirmed PR regression. Their
+review is distinct from a GitHub approving review. The original populated-report
+correction (`bdef43f` -> `feba1666`) remains **repair cycle 1/2 consumed**.
+No new gameplay repair was required and no history was reset. Earlier combat,
+map, recruitment and team histories remain preserved.
+
+Database-free checks used Node 24.22.1, pinned pnpm 12.18.0,
+`AUTH_ENABLED=false RUN_DATABASE_TESTS=0`: frozen install, Prisma generation,
+full build, typecheck, lint and whitespace checks passed. Full application tests
+passed **2,619**, with **333 deliberate PostgreSQL skips**, across 126 passing
+and 23 skipped files. Focused capital-hold/transport/Europe UI checks passed
+**17/17**. The offline validator refused `validation-host-environment` locally;
+its hosted smoke check remains required, not claimed as a local pass.
+
+Explicit owner authority for the disposable playtest was recorded before setup.
+A new random Docker volume, verified absent before creation, initialized a new
+PostgreSQL 17 container bound only to `127.0.0.1:55441`. It used distinct newly
+created suite and playtest databases; no existing URL or volume was reused.
+All **17 migrations**, through `202612010001_capital_hold_victory`, applied to
+both targets. The attempted local integration command produced **73 passes,
+260 skips and 17 refused suites**: historical suites explicitly require hosted
+GitHub Actions. No environment spoof or guard/assertion weakening was used;
+complete PostgreSQL acceptance therefore comes from fresh exact-head hosted CI.
+The private target-checking launcher, generated credentials, logs and screenshots
+remain outside the source tree; credentials are not publication artifacts.
+
+Two independent headless Firefox contexts exercised real fixture sign-in,
+onboarding, public lobby create/join/Ready/start and the normal app/server/worker.
+One context remained anonymous after the other signed in, confirming distinct
+cookie jars. Standalone Chromium sandbox setup was unavailable, so Firefox was
+used without disabling its content sandbox. No API shortcut created orders or
+recruitment: the browser used real controls and the coordinate fallback. Reads
+of each own current-state endpoint supplemented visible assertions.
+
+The paced match `0fab9f22-f5bf-4ac9-9d5a-be6c28c436b8` exercised two Infantry
+and one Lieutenant purchases (400 total), cancellation/refund and re-purchase,
+private queues/credits, Ready locking and Unready, recruitment arrival and income.
+After Turn 1, Madrid had nine units and 2,000 credits. A selected Lieutenant and
+Infantry dispatched while the other Lieutenant stayed in Madrid; the Andorra
+force vacated its capital. Subsequent field movement captured Andorra, giving
+both browsers the same 0 -> 1 -> 2 capital streak. Turn 5 completed the match.
+A final queued Infantry completed and both capital incomes settled, yielding
+4,300 winner credits and ten own units. Both browsers displayed final map,
+winner and own reports; the losing player's empty final economy report revealed
+no winner treasury or recruitment. The winner's report explicitly says final
+settlement rather than inventing Turn 6.
+
+PostgreSQL records five RESOLVED turns, six snapshots including genesis, five
+settlement receipts, state version 5 and **no Turn 6**. The terminal transport is
+resolved; the lobby's historical lifecycle enum still says RUNNING. The normal
+web/server/worker processes were stopped and restarted against the same newly
+created playtest database and secret. The SQL summary remained identical.
+Both independent browser contexts reloaded byte-identical final state and their
+own reports after restart, with zero page errors. Valid authenticated Ready and
+movement-order commands each returned HTTP 409 `TURN_CLOSED`; current state
+remained unchanged. Fresh exact-head hosted CI is recorded in the PR handoff
+after publication, not inferred from migration application or local skips.
+
+The first reproduced player-facing blocker is pre-existing cohort loading and
+recovery, not capital settlement. Rapid two-player setup displayed the legacy
+read-only world and a turn-status 429 while the formation gate was still loading.
+That capture does not prove the formation request itself completed with 429.
+`Formations.tsx` falls through to legacy UI before a successful cohort gate;
+`WorldView.tsx` likewise renders legacy TurnStatus until that gate succeeds.
+These paths and the 60-request/minute server limit are unchanged from main.
+The lifecycle completed when requests were paced; the rate limit was preserved.
+The proposed next bounded slice is a neutral unverified-cohort shell, bounded
+read timeout/retry with Retry-After handling, accessible manual reconciliation
+and authorization-loss cleanup, preserving genuine historical responses and
+never replaying commands. Do not raise the rate limit or invent gameplay rules.
+
+Playtest construction failures are retained separately from product failures:
+incorrect Username/City label locators, an assertion too short for the paced
+bootstrap, and an obsolete harness expectation that Ready remains visible after
+victory. A non-TTY restart checkpoint could not receive input; the saved baseline
+was instead checked by a separate post-restart run. An initial stop did not
+propagate to app descendants, so only the exact task-owned app process trees
+were terminated before a verified clean restart. No application source was
+changed to satisfy these harness assumptions. Some detailed satellite tiles were
+unavailable while overview imagery remained usable. This is automated browser
+acceptance, not human playtesting, deployment or capacity certification; no new
+country-control, supply, recruitment-balance or victory mechanics were added.

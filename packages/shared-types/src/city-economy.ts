@@ -5,6 +5,23 @@ import { WorldPointSchema } from "./world-geometry.js";
 
 export const DEFAULT_STARTING_CREDITS = 2_000;
 export const StartingCreditsSchema = nonnegativeInteger.max(1_000_000_000);
+export const DEFAULT_CAPITAL_HOLD_TURNS = 2;
+export const CapitalHoldTurnsSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+export const CapitalHoldRulesSchema = z.strictObject({
+  kind: z.literal("capital-hold-v1"),
+  holdTurns: CapitalHoldTurnsSchema
+}).readonly();
+export const CapitalHoldStateSchema = z.strictObject({
+  rules: CapitalHoldRulesSchema,
+  controllerPlayerId: identifier.nullable(),
+  heldTurns: nonnegativeInteger,
+  decisiveTurn: positiveInteger.max(0xfffffffe).nullable()
+}).refine(o => o.heldTurns <= o.rules.holdTurns &&
+  (o.controllerPlayerId === null ? o.heldTurns === 0 : o.heldTurns > 0) &&
+  (o.decisiveTurn !== null) === (o.heldTurns === o.rules.holdTurns),
+"Invalid capital control streak").readonly();
+export type CapitalHoldState = z.infer<typeof CapitalHoldStateSchema>;
+
 export const CITY_BALANCE_V1 = Object.freeze({
   schemaVersion: 1, infantryPrice: 100, lieutenantPrice: 200, cityIncome: 200,
   capitalIncome: 400, capacity: 5, recruitmentTurns: 1

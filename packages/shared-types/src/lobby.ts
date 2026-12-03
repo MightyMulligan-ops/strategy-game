@@ -1,4 +1,4 @@
-import { StartingCreditsSchema } from "./city-economy.js";
+import { CapitalHoldTurnsSchema, StartingCreditsSchema } from "./city-economy.js";
 import { z } from "zod";
 import { UsernameSchema } from "./auth.js";
 import { identifier, nonnegativeInteger, positiveInteger, version } from "./primitives.js";
@@ -29,6 +29,7 @@ export const LobbySettingsSchema = z.strictObject({
   // deadline arithmetic. Lobby start creates no turn/deadline.
   turnDurationMs: positiveInteger,
   startingCredits: StartingCreditsSchema.optional(),
+  capitalHoldTurns: CapitalHoldTurnsSchema.optional(),
   visibility: z.literal("PUBLIC")
 }).readonly();
 export type LobbySettings = z.infer<typeof LobbySettingsSchema>;

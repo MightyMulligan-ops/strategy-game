@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {act} from 'react';import {createRoot} from 'react-dom/client';import {beforeEach,afterEach,it,expect,vi} from 'vitest';
-import {EUROPE_SCENARIO_VIEW} from '@strategy-game/shared-types';
+import {CITY_BALANCE_V1,CITY_PROFILE,EUROPE_SCENARIO_VIEW} from '@strategy-game/shared-types';
 import LoopWorkspace from './LoopWorkspace';
 Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});
 const {originX,originY,maskPerGame,width,height,...profile}=EUROPE_SCENARIO_VIEW;void originX;void originY;void maskPerGame;void width;void height;
@@ -24,4 +24,61 @@ it('ignores a late prior-profile GET even when transport ignores abort',async()=
 });
 it('clears private Europe data on auth loss and never automatically replays a POST',async()=>{
  await mount();fetcher.mockResolvedValue(json({schemaVersion:1,error:'UNAUTHENTICATED'},401));await click('Refresh current turn');expect(session).toHaveBeenCalledOnce();expect(host.textContent).not.toContain('camp-west');expect(fetcher.mock.calls.filter(([,o])=>o.method==='POST')).toHaveLength(0);
+});
+
+it.each(['own','opponent'])('updates the %s browser with a reset streak and a terminal report',async(viewerPlayerId)=>{
+ const rules={kind:'capital-hold-v1',holdTurns:2};
+ const city=(n:number,heldTurns:number,decisiveTurn:number|null=null)=>({
+  ...current(n),schemaVersion:3,profile:CITY_PROFILE,balance:{...CITY_BALANCE_V1,startingCredits:2000},
+  turn:decisiveTurn===null?current(n).turn:{...current(n).turn,status:'resolved',closedAtMs:1001,closeReason:'all_ready'},
+  cityPlan:{credits:2000,recruitment:[],dispatches:[],commanders:[]},
+  cities:[
+   {cityId:'madrid',name:'Madrid',capital:true,owned:false,neutral:false,garrisonId:null,commanderId:null,position:{x:368,y:463}},
+   {cityId:'andorra-la-vella',name:'Andorra la Vella',capital:true,owned:false,neutral:false,garrisonId:null,commanderId:null,position:{x:946,y:152}},
+   {cityId:'bilbao',name:'Bilbao',capital:false,owned:false,neutral:true,garrisonId:null,commanderId:null,position:{x:452,y:38}}
+  ],
+  objective:{viewerPlayerId,state:{rules,controllerPlayerId:heldTurns?'opponent':null,heldTurns,decisiveTurn}}
+ });
+ vi.useFakeTimers();
+ try{
+  fetcher.mockResolvedValue(json(city(4,1)));
+  const mountCity=()=>act(async()=>root.render(<LoopWorkspace key={viewerPlayerId} expectedSchemaVersion={3} matchId="match"
+    playerName={id=>id==='opponent'?'AndorraPlayer':'MadridPlayer'} onSessionError={session}/>));
+  await mountCity();
+  expect(host.textContent).toContain('AndorraPlayer controls both capitals');
+  expect(host.textContent).toContain('1 turn to win');
+  expect(host.textContent?.includes('Retake Madrid or Andorra la Vella before this turn ends.')).toBe(viewerPlayerId==='own');
+  fetcher.mockResolvedValue(json(city(5,0)));
+  await act(async()=>vi.advanceTimersByTimeAsync(10_000));
+  expect(host.textContent).toContain('No player controls both capitals');
+  expect(host.textContent).toContain('0 / 2 turns held');
+  fetcher.mockResolvedValue(json(city(6,1)));
+  await act(async()=>vi.advanceTimersByTimeAsync(10_000));
+  fetcher.mockResolvedValue(json(city(6,2,6)));
+  await act(async()=>vi.advanceTimersByTimeAsync(10_000));
+  expect(host.textContent).toContain('AndorraPlayer wins on Turn 6.');
+  expect(host.textContent).not.toContain('Mark Ready');
+  expect(host.textContent).not.toContain('Orders (');
+  await click('Reports');
+  const winnerEconomy=[
+   {kind:'completed',order:{recruitmentId:'37d5bdee-08c1-4af6-b120-17a05ca161ff',cityId:'andorra-la-vella',
+    unitType:'INFANTRY',quantity:1,paid:100,arrivalTurn:7}},
+   {kind:'income',cityId:'madrid',amount:400}
+  ];
+  fetcher.mockResolvedValue(json({schemaVersion:3,profile:CITY_PROFILE,kind:'loop_aftermath',matchId:'match',turnNumber:6,
+   aftermath:{schemaVersion:2,matchId:'match',state:'RESOLVED',formations:[],battles:[]},
+   economy:viewerPlayerId==='opponent'?winnerEconomy:[]}));
+  await click('Read own aftermath');
+  expect(host.textContent).toContain('Own Turn 6 history');
+  expect(host.textContent).toContain('The final map remains available.');
+  expect(host.textContent).not.toContain('Fresh planning is shown');
+  if(viewerPlayerId==='opponent'){
+   expect(host.textContent).toContain('1 Infantry arrived at Andorra la Vella in final settlement.');
+   expect(host.textContent).toContain('Madrid paid 400 credits of income.');
+  }else{
+   expect(host.textContent).not.toContain('400 credits of income');
+  }
+  expect(fetcher.mock.calls.some(([path])=>path==='/api/matches/match/loop/turns/6/aftermath')).toBe(true);
+  expect(fetcher.mock.calls.some(([,options])=>options.method==='POST')).toBe(false);
+ }finally{vi.useRealTimers()}
 });

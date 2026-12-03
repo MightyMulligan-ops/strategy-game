@@ -40,9 +40,10 @@ remaining route ends. To leave, select troops and a Lieutenant and place a
 dispatch order on a future planning map. Only that selection leaves the city.
 Stored unit IDs, wounds and original city survive a split or consolidation.
 
-The production lobby pins the city configuration at creation. The fixed
-opening credit balance defaults to 2,000, and only this host setting is
-configurable. The archive remains a terrain reference and the world endpoint
+The production lobby pins the city configuration at creation. Hosts can
+choose the opening credit balance, which defaults to 2,000, and the number
+of turns required to hold both capitals, which defaults to two. The archive
+remains a terrain reference and the world endpoint
 omits its synthetic camp markers in this cohort. The own planning endpoint
 includes the real city points and own/neutral markers, private available
 credits, private recruitment and dispatch queues, and owned garrison details.
@@ -51,12 +52,32 @@ It uses the existing session, Origin, CSRF and participant checks.
 The revision lock serializes purchases, refunds, orders and Ready. The server
 replays immutable revision commands and checks the materialized city plan
 against each revision. At closure, the frozen input includes both city plans.
-The resolver writes the captures, recruitments/refunds/income, next snapshot
-and fresh turn in the existing atomic resolution transaction. Advancing or
+The resolver writes the captures, recruitments, refunds, income and next
+snapshot in the existing atomic resolution transaction. It opens a fresh
+turn in that transaction when play continues. Advancing or
 retrying never performs a separate charge or income write. The migration adds
 a nullable city-plan column and a city revision kind. The new guard validates
 city revision ownership, charge/refund arithmetic, deadline/revision windows,
 and the atomic artifact bundle. Existing runtimes retain their own guards.
+
+## Capital hold
+
+New two-player city lobbies pin `capital-hold-v1` with a one-, two-, or
+three-turn target. A player gains one turn toward victory when they own both
+Madrid and Andorra la Vella in the settled result. Split ownership resets
+the streak. If the other player ends a turn owning both capitals, their
+streak starts at one. Intermediate captures in the same turn still affect
+recruitment refunds. Only ownership after all captures affects the streak.
+Bilbao continues to supply income and recruitment.
+
+Both participants see the controller and the remaining turns. On the decisive
+turn the resolver completes movement, combat, refunds, recruitment and income
+in the same transaction as the final map and result. The immutable receipt
+records the decisive turn and has no successor opening time. The resolver and
+deadline worker cannot open another turn, and participant commands are
+rejected. The final map and personal reports remain available after reload.
+City matches created before the rule was introduced retain their original
+turn flow.
 
 The same-turn recapture fixture executes two battles and then passes the
 complete ownership log into settlement. It proves the economic consequence
@@ -92,3 +113,17 @@ session can verify the map and interaction sequence.
    concurrent spending, duplicate commands and a forced transaction rollback.
    Record actual outcomes separately from browser observations. Confirm each
    fresh CI PostgreSQL service and its network are removed after the job.
+
+For the capital objective, create two new lobbies with the default hold
+duration. In each, have the Madrid garrison move to (550, 340), (750, 240),
+and Andorra (946, 152) over three turns. On Turn 1 send the Andorra garrison
+to (946, 202). Settle each turn by marking both players Ready. Both browsers
+should show one turn held after the capture.
+
+- In the first lobby, on Turn 4 dispatch the full occupying garrison to
+  (966, 122) and order the defender back to Andorra. Both browsers should
+  show a zero streak and a new planning turn after settlement.
+- In the second lobby, hold both capitals and settle Turn 4. Both browsers
+  should show the winner and Turn 4 automatically. Check the final map and
+  both own reports after reload and server restart. Verify that a command
+  sent to the server is rejected and that Turn 5 was never created.

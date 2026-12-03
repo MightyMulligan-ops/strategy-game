@@ -313,6 +313,13 @@ the same battle. Resolve that battle before subsequent hostile arrivals can
 contest the city again. See [city economy and replay](CITY_ECONOMY.md) and the
 [approved task scope](CITY_RECRUITMENT_TASK.md).
 
+New two-player city matches use a capital-hold victory rule. The host chooses
+one, two, or three consecutive turns, with two as the default. Only control of
+both Madrid and Andorra la Vella after all combat and captures advances a
+streak. Split control resets it. Bilbao remains an economic objective. Finish
+the decisive turn's settlement and keep the resulting map and own reports
+available for both players. Earlier matches keep the rules pinned at creation.
+
 ## 6. Combat
 
 - Combat resolution is server-authoritative.

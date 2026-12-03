@@ -3,18 +3,19 @@ import { CITY_SCENARIO, cityCommander, initialCityDraft } from '@strategy-game/g
 import type { RepeatingDraft } from '@strategy-game/game-engine/server';
 import {RepeatingCurrentSchema as LoopCurrentSchema,RepeatingHistorySchema as LoopHistorySchema,CombatAftermathSchema,EUROPE_SCENARIO_VIEW} from '@strategy-game/shared-types';
 import type {LoopAggregate} from './loop-storage.js';
-export function loopFormations(a:LoopAggregate,actor:string,resolved=false){
+export function loopFormations(a:LoopAggregate,actor:string,resolved=a.result!==null&&a.nextOpenedAtMs===null){
  const s=resolved?a.result!.nextState:a.snapshot;
  return s.formations.filter(f=>f.ownerPlayerId===actor).map(f=>({schemaVersion:1 as const,formationId:f.formationId,ownerPlayerId:actor,position:{x:f.position.xMilli/1000,y:f.position.yMilli/1000},units:f.unitIds.map(id=>{
   const u=s.units.find(u=>u.unitId===id&&u.ownerPlayerId===actor)!;return {schemaVersion:1 as const,unitId:u.unitId,originalSpawnNodeId:u.originalSpawnNodeId,hp:u.hp,maxHp:u.maxHp,...(u.kind==='INFANTRY'?{kind:'INFANTRY' as const}:{kind:'LEADER' as const,rank:u.rank,specialization:u.specialization})};
  })}));
 }
 export function loopCurrent(a:LoopAggregate,actor:string){const own=a.state.drafts.find(d=>d.playerId===actor);if(!own)throw Error('Missing participant');
- const base={kind:'loop_current',matchId:a.row.matchId,turn:a.state.turn,own:{revision:own.revision,ready:own.ready,orders:own.orders},
-  formations:loopFormations(a,actor),ownedLocationIds:a.snapshot.cityOwners.filter(c=>c.ownerPlayerId===actor).map(c=>c.cityId)};
- if(a.snapshot.kind==='city_loop_state'){
-  const snapshot=a.snapshot;
-  const {playerId,manualCancellations,...plan}=(own as RepeatingDraft).city??initialCityDraft(snapshot,actor);
+ const terminal=a.result!==null&&a.nextOpenedAtMs===null;
+ const snapshot=terminal?a.result!.nextState:a.snapshot;
+ const base={kind:'loop_current',matchId:a.row.matchId,turn:a.state.turn,own:{revision:own.revision,ready:own.ready,orders:terminal?[]:own.orders},
+  formations:loopFormations(a,actor),ownedLocationIds:snapshot.cityOwners.filter(c=>c.ownerPlayerId===actor).map(c=>c.cityId)};
+ if(snapshot.kind==='city_loop_state'){
+  const {playerId,manualCancellations,...plan}=(terminal?undefined:(own as RepeatingDraft).city)??initialCityDraft(snapshot,actor);
   void playerId;void manualCancellations;
   const cityPlan=CityPlanSchema.parse(plan);
   const cities=CITY_SCENARIO.map(({cityId,name,capital,position})=>{
@@ -23,7 +24,8 @@ export function loopCurrent(a:LoopAggregate,actor:string){const own=a.state.draf
    return {cityId,name,capital,position,owned:base.ownedLocationIds.includes(cityId),neutral:snapshot.cityOwners.find(c=>c.cityId===cityId)?.ownerPlayerId===null,garrisonId:garrison?.formationId??null,
     commanderId:cityCommander(snapshot.units.filter(u=>garrison?.unitIds.includes(u.unitId)&&!reserved.has(u.unitId)),cityPlan.commanders.find(c=>c.cityId===cityId)?.unitId)};
   });
-  return LoopCurrentSchema.parse({...base,schemaVersion:3,profile:CITY_PROFILE,balance:snapshot.economy.balance,cityPlan,cities});
+  return LoopCurrentSchema.parse({...base,schemaVersion:3,profile:CITY_PROFILE,balance:snapshot.economy.balance,cityPlan,cities,
+   ...(snapshot.objective?{objective:{state:snapshot.objective,viewerPlayerId:actor}}:{})});
  }
  return LoopCurrentSchema.parse({...europeEnvelope(a.snapshot.simulationVersion==='europe-playtest-v1'),...base});
 }

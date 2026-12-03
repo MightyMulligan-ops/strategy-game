@@ -8,9 +8,9 @@ import EuropeCommand from './EuropeCommand'
 import type {PlanningMap} from './EuropeCommand'
 import {useAutoRefresh} from './useAutoRefresh'
 
-type Props={expectedSchemaVersion?:1|2|3;matchId:string;onSessionError:()=>Promise<void>;map?:PlanningMap}
+type Props={expectedSchemaVersion?:1|2|3;matchId:string;onSessionError:()=>Promise<void>;map?:PlanningMap;playerName?:(id:string)=>string}
 export default function LoopWorkspace(props:Props){return <LoopReader key={props.matchId} {...props}/>}
-function LoopReader({matchId,onSessionError,map,expectedSchemaVersion}:Props){
+function LoopReader({matchId,onSessionError,map,playerName,expectedSchemaVersion}:Props){
  const [view,setView]=useState<LoopCurrent|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState('')
  const [history,setHistory]=useState<ReturnType<typeof LoopHistorySchema.parse>|null>(null),[historyError,setHistoryError]=useState('')
  const read=useRef<AbortController|null>(null),write=useRef<AbortController|null>(null),past=useRef<AbortController|null>(null),panel=useRef<HTMLElement>(null),title=useId()
@@ -30,42 +30,44 @@ function LoopReader({matchId,onSessionError,map,expectedSchemaVersion}:Props){
   try{const r=await fetch(`${base}/current`,{method:'GET',credentials:'same-origin',cache:'no-store',signal:c.signal});await checked(r,c.signal);const v=LoopCurrentSchema.parse(await r.json());if(v.matchId!==matchId||expectedSchemaVersion!==undefined&&v.schemaVersion!==expectedSchemaVersion)throw Error('Wrong match/profile');
    if(c.signal.aborted)return false
    const previous=currentView.current
-   if(previous&&(previous.turn.turnNumber!==v.turn.turnNumber||previous.schemaVersion!==v.schemaVersion||previous.own.revision!==v.own.revision)){past.current?.abort();setHistory(null);setHistoryError('')}
+   if(previous&&(previous.turn.turnNumber!==v.turn.turnNumber||previous.schemaVersion!==v.schemaVersion||previous.own.revision!==v.own.revision||
+    v.turn.status==='resolved'&&previous.turn.status!=='resolved')){past.current?.abort();setHistory(null);setHistoryError('')}
    currentView.current=v;setView(old=>JSON.stringify(old)===JSON.stringify(v)?old:v);setNotice('');return true
   }catch{if(!c.signal.aborted||c.signal.reason==='timeout'){currentView.current=null;past.current?.abort();setView(null);setHistory(null);setNotice('Current planning could not be verified. Automatic updates will retry; Refresh is also available.')}return false}
   finally{clearTimeout(timeout);if(read.current===c)read.current=null;if(!background&&(!c.signal.aborted||c.signal.reason==='timeout'))setBusy(false)}
  },[base,matchId,checked,expectedSchemaVersion])
- useAutoRefresh(()=>refresh(true,true),!busy)
+ useAutoRefresh(()=>refresh(true,true),!busy&&view?.turn.status!=='resolved')
  useEffect(()=>{let cancelled=false;queueMicrotask(()=>{if(!cancelled)void refresh()});const online=()=>{if(!writing.current&&!accessLost.current)void refresh()};window.addEventListener('online',online);return()=>{cancelled=true;read.current?.abort();write.current?.abort();past.current?.abort();window.removeEventListener('online',online)}},[refresh])
  async function mutate(input:LoopCommand){
-  if(!view||busy||writing.current)return;read.current?.abort();read.current=null;writing.current=true;const c=new AbortController();write.current?.abort();write.current=c;past.current?.abort();setHistory(null);setBusy(true);setNotice('');let message=''
+  if(!view||view.turn.status!=='open'||busy||writing.current)return;read.current?.abort();read.current=null;writing.current=true;const c=new AbortController();write.current?.abort();write.current=c;past.current?.abort();setHistory(null);setBusy(true);setNotice('');let message=''
   try{const command=LoopCommandSchema.parse(input),token=await fetch('/auth/csrf',{method:'GET',credentials:'same-origin',cache:'no-store',signal:c.signal});await checked(token,c.signal);const t:unknown=await token.json();if(!t||typeof t!=='object'||!('csrfToken'in t)||typeof t.csrfToken!=='string'||!t.csrfToken)throw Error('Token unavailable')
    if(c.signal.aborted)return;const r=await fetch(`${base}/turns/${command.turnNumber}/commands`,{method:'POST',credentials:'same-origin',cache:'no-store',signal:c.signal,headers:{'Content-Type':'application/json','x-csrf-token':t.csrfToken},body:JSON.stringify(command)});await checked(r,c.signal);const v=LoopCurrentSchema.parse(await r.json());if(v.matchId!==matchId||v.turn.turnNumber!==command.turnNumber||v.own.revision!==command.expectedRevision+1||v.schemaVersion!==command.schemaVersion)throw Error('Unverified write')
   }catch{message='Write outcome could not be confirmed. The current turn is reloaded; review it before taking another action. No POST is retried.'}
   finally{writing.current=false;if(!c.signal.aborted){await refresh(false,true);if(!c.signal.aborted){setBusy(false);setNotice(message)}}}
  }
  async function inspect(n:number){
-  past.current?.abort();const c=new AbortController();past.current=c;setHistory(null);setHistoryError('');const turn=view?.turn.turnNumber
-  try{if(!Number.isSafeInteger(n)||n<1||!turn||n>=turn)throw Error('Invalid history turn');const r=await fetch(`${base}/turns/${n}/aftermath`,{method:'GET',credentials:'same-origin',cache:'no-store',signal:c.signal});await checked(r,c.signal);const h=LoopHistorySchema.parse(await r.json());if(h.matchId!==matchId||h.turnNumber!==n||h.schemaVersion!==view?.schemaVersion)throw Error('Wrong history');if(!c.signal.aborted)setHistory(h)}catch{if(!c.signal.aborted)setHistoryError('Own history could not be verified. Choose one completed turn and try again.')}
+  past.current?.abort();const c=new AbortController();past.current=c;setHistory(null);setHistoryError('');
+  const lastCompleted=view?view.turn.turnNumber-(view.turn.status==='resolved'?0:1):0
+  try{if(!Number.isSafeInteger(n)||n<1||n>lastCompleted)throw Error('Invalid history turn');const r=await fetch(`${base}/turns/${n}/aftermath`,{method:'GET',credentials:'same-origin',cache:'no-store',signal:c.signal});await checked(r,c.signal);const h=LoopHistorySchema.parse(await r.json());if(h.matchId!==matchId||h.turnNumber!==n||h.schemaVersion!==view?.schemaVersion)throw Error('Wrong history');if(!c.signal.aborted)setHistory(h)}catch{if(!c.signal.aborted)setHistoryError('Own history could not be verified. Choose one completed turn and try again.')}
  }
+ const cityName=(id:string)=>view?.schemaVersion===3?view.cities.find(c=>c.cityId===id)?.name??id:id
  const historyPanel=<>  {historyError&&<p role="alert">{historyError}</p>}
-  {history&&<section aria-label={`Your Turn ${history.turnNumber} aftermath`}><h3>Own Turn {history.turnNumber} history</h3><CombatAftermath view={history.aftermath} turnNumber={history.turnNumber} geographic={history.schemaVersion!==1} city={history.schemaVersion===3}/>
+  {history&&<section aria-label={`Your Turn ${history.turnNumber} aftermath`}><h3>Own Turn {history.turnNumber} history</h3><CombatAftermath view={history.aftermath} turnNumber={history.turnNumber} geographic={history.schemaVersion!==1} city={history.schemaVersion===3} matchComplete={view?.turn.status==='resolved'}/>
     {history.schemaVersion===3&&<ul aria-label="Your economy report">{history.economy.map((entry,i)=><li key={i}>{entry.kind==='income'
       ?`${cityName(entry.cityId)} paid ${entry.amount} credits of income.`
       :entry.kind==='completed'
-        ?`${entry.order.quantity} ${entry.order.unitType==='INFANTRY'?'Infantry':'Lieutenant'} arrived at ${cityName(entry.order.cityId)} for Turn ${entry.order.arrivalTurn}.`
+        ?`${entry.order.quantity} ${entry.order.unitType==='INFANTRY'?'Infantry':'Lieutenant'} arrived at ${cityName(entry.order.cityId)}${view?.turn.status==='resolved'&&history.turnNumber===view.turn.turnNumber?' in final settlement':` for Turn ${entry.order.arrivalTurn}`}.`
         :`Recruitment at ${cityName(entry.order.cityId)} canceled ${entry.reason==='capture'?'after capture':'by you'}. Refunded ${entry.refund} credits.`}</li>)}</ul>}</section>}
 </>
- const cityName=(id:string)=>view?.schemaVersion===3?view.cities.find(c=>c.cityId===id)?.name??id:id
  const geographic=expectedSchemaVersion!==undefined&&expectedSchemaVersion!==1||view!==null&&view.schemaVersion!==1
  return <section ref={panel} tabIndex={-1} className={"panel loop-workspace"+(geographic?" command-shell":"")} aria-labelledby={title} aria-busy={busy}>
   {geographic?<details className="command-sync"><summary>Connection</summary><h2 id={title}>Combat planning</h2><p>Updates automatically while this tab is visible.</p><button onClick={()=>void refresh()}>Refresh current turn</button></details>:<><div className="section-heading"><h2 id={title}>Combat planning</h2><button onClick={()=>void refresh()}>Refresh current turn</button></div><p className="small muted">Updates automatically while this tab is visible.</p></>}
   {notice&&<p className="command-notice" role="alert">{notice}</p>}
-  {!view?<p role="status">{busy?'Loading current turn…':'Current turn unavailable.'}</p>:<LoopControls key={`${matchId}:${view.schemaVersion}:${view.turn.turnNumber}`} view={view} busy={busy} historyPanel={historyPanel} mutate={c=>void mutate(c)} inspect={n=>void inspect(n)} {...(map?{map}:{})}/>}
+  {!view?<p role="status">{busy?'Loading current turn…':'Current turn unavailable.'}</p>:<LoopControls key={`${matchId}:${view.schemaVersion}:${view.turn.turnNumber}:${view.turn.status==='resolved'}`} view={view} busy={busy} historyPanel={historyPanel} mutate={c=>void mutate(c)} inspect={n=>void inspect(n)} {...(map?{map}:{})} {...(playerName?{playerName}:{})}/>}
   {view?.schemaVersion===1&&historyPanel}
  </section>
 }
-type Controls={view:LoopCurrent;busy:boolean;mutate:(c:LoopCommand)=>void;inspect:(n:number)=>void;map?:Props['map'];historyPanel?:ReactNode}
+type Controls={view:LoopCurrent;busy:boolean;mutate:(c:LoopCommand)=>void;inspect:(n:number)=>void;map?:Props['map'];historyPanel?:ReactNode;playerName?:Props['playerName']}
 function LoopControls(props:Controls){return props.view.schemaVersion!==1?<EuropeCommand {...props} view={props.view}/>:<HistoricalLoopControls {...props}/>}
 function HistoricalLoopControls({view,busy,mutate,inspect,map}:{view:LoopCurrent;busy:boolean;mutate:(c:LoopCommand)=>void;inspect:(n:number)=>void;map?:Props['map']}){
  const [selected,setSelected]=useState(''),[x,setX]=useState(''),[y,setY]=useState(''),[historyTurn,setHistoryTurn]=useState(String(Math.max(1,view.turn.turnNumber-1))),[now,setNow]=useState(()=>Date.now())
